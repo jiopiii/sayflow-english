@@ -1582,6 +1582,9 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     resultContent: document.querySelector("#resultContent"),
     emptyResult: document.querySelector("#emptyResult"),
     loadingResult: document.querySelector("#loadingResult"),
+    streamPreview: document.querySelector("#streamPreview"),
+    streamPreviewText: document.querySelector("#streamPreviewText"),
+    loadingStatus: document.querySelector("#loadingStatus"),
     errorResult: document.querySelector("#errorResult"),
     errorMessage: document.querySelector("#errorMessage"),
     demoButton: document.querySelector("#demoButton"),
@@ -3072,10 +3075,36 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
   }
 
   async function requestAiResult(input) {
+    resetTaskStreamPreview();
     showState("loading");
     elements.generateButton.disabled = true;
     elements.generateButton.querySelector("span:first-child").textContent = "正在组织表达…";
     const startedAt = performance.now();
+    let firstPreviewMs = 0;
+    let lastPreviewText = "";
+    let previewShown = false;
+    let previewFrame = 0;
+    const handleDelta = activeTask ? (rawContent) => {
+      const previewText = extractNaturalVersionPreview(rawContent);
+      if (!previewText || previewText === lastPreviewText) return;
+      lastPreviewText = previewText;
+      if (previewFrame) return;
+      previewFrame = window.requestAnimationFrame(() => {
+        previewFrame = 0;
+        if (!lastPreviewText) return;
+        elements.streamPreviewText.textContent = lastPreviewText;
+        elements.streamPreview.classList.remove("hidden");
+        elements.loadingResult.classList.add("has-preview");
+        elements.loadingStatus.textContent = "正在补全语块和重点词…";
+        if (!firstPreviewMs) {
+          firstPreviewMs = Math.round(performance.now() - startedAt);
+        }
+        if (!previewShown) {
+          previewShown = true;
+          scrollToResult({ immediate: true });
+        }
+      });
+    } : null;
 
     try {
       const requestStartedAt = performance.now();
@@ -3085,29 +3114,61 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
       ], {
         temperature: activeTask ? 0.3 : 0.2,
         maxTokens: activeTask ? 2800 : 2200,
-        timeoutMs: 60000
+        timeoutMs: 60000,
+        stream: Boolean(activeTask),
+        onDelta: handleDelta
       });
       const requestMs = Math.round(performance.now() - requestStartedAt);
+      if (previewFrame) {
+        window.cancelAnimationFrame(previewFrame);
+        previewFrame = 0;
+      }
       const renderStartedAt = performance.now();
       const parsed = parseModelJson(content);
       currentResult = normalizeModelData(parsed, input);
       showState("content");
       renderResult(currentResult, { demo: false });
-      scrollToResult({ immediate: Boolean(activeTask) });
+      if (activeTask) {
+        window.requestAnimationFrame(() => scrollToResult({ immediate: true }));
+      } else {
+        scrollToResult();
+      }
       const timing = {
         requestMs,
         renderMs: Math.round(performance.now() - renderStartedAt),
         totalMs: Math.round(performance.now() - startedAt),
+        firstPreviewMs,
         responseChars: content.length,
         model: settings.model
       };
       window.SAYFLOW_LAST_GENERATION = timing;
       console.info(
-        `[SayFlow] 地道表达 ${timing.totalMs}ms（模型 ${timing.requestMs}ms，渲染 ${timing.renderMs}ms，返回 ${timing.responseChars} 字符）`
+        `[SayFlow] 地道表达 ${timing.totalMs}ms（首句 ${timing.firstPreviewMs || "无预览"}ms，模型 ${timing.requestMs}ms，渲染 ${timing.renderMs}ms，返回 ${timing.responseChars} 字符）`
       );
     } finally {
+      if (previewFrame) window.cancelAnimationFrame(previewFrame);
       elements.generateButton.disabled = false;
       elements.generateButton.querySelector("span:first-child").textContent = "生成地道表达";
+    }
+  }
+
+  function resetTaskStreamPreview() {
+    elements.loadingResult.classList.remove("has-preview");
+    elements.streamPreview.classList.add("hidden");
+    elements.streamPreviewText.textContent = "";
+    elements.loadingStatus.textContent = "正在生成…";
+  }
+
+  function extractNaturalVersionPreview(rawContent) {
+    const markerIndex = String(rawContent || "").indexOf('"natural_versions"');
+    if (markerIndex === -1) return "";
+    const segment = String(rawContent).slice(markerIndex);
+    const match = segment.match(/"text"\s*:\s*"((?:\\.|[^"\\])*)"/);
+    if (!match) return "";
+    try {
+      return JSON.parse(`"${match[1]}"`).trim();
+    } catch {
+      return "";
     }
   }
 
@@ -3121,21 +3182,38 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
         max_tokens: options.maxTokens || 2400,
         messages
       };
+      if (options.stream) requestBody.stream = true;
       if (/deepseek/i.test(settings.endpoint) || /deepseek/i.test(settings.model)) {
         requestBody.thinking = { type: "disabled" };
         requestBody.reasoning_effort = "none";
         requestBody.response_format = { type: "json_object" };
       }
+      const headers = buildHeaders();
+      if (options.stream) headers.Accept = "text/event-stream";
       const response = await fetch(buildChatEndpoint(settings.endpoint), {
         method: "POST",
-        headers: buildHeaders(),
+        headers,
         body: JSON.stringify(requestBody),
         signal: controller.signal
       });
 
       if (!response.ok) {
         const body = await response.text();
+        if (options.stream && [400, 422].includes(response.status)) {
+          return requestChatCompletion(messages, {
+            ...options,
+            stream: false,
+            onDelta: null
+          });
+        }
         throw new Error(readApiError(response.status, body));
+      }
+
+      const contentType = response.headers.get("content-type") || "";
+      if (options.stream && /text\/event-stream/i.test(contentType)) {
+        const content = await readStreamingChatCompletion(response, options.onDelta);
+        if (content) return content;
+        throw new Error("接口流式返回成功，但没有读到正文。请稍后重试或更换兼容的模型。");
       }
 
       const payload = await response.json();
@@ -3159,6 +3237,72 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     } finally {
       window.clearTimeout(timeout);
     }
+  }
+
+  async function readStreamingChatCompletion(response, onDelta) {
+    if (!response.body) throw new Error("当前浏览器无法读取流式响应。");
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let content = "";
+    let finished = false;
+
+    const processEvent = (eventText) => {
+      for (const line of eventText.split(/\r?\n/)) {
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (!data) continue;
+        if (data === "[DONE]") {
+          finished = true;
+          continue;
+        }
+        let payload;
+        try {
+          payload = JSON.parse(data);
+        } catch {
+          continue;
+        }
+        if (payload?.error) {
+          throw new Error(readApiError(200, JSON.stringify(payload)));
+        }
+        const choice = payload?.choices?.[0];
+        const delta = extractStreamingDelta(choice?.delta?.content) ||
+          extractStreamingDelta(choice?.text);
+        if (delta) {
+          content += delta;
+          onDelta?.(content);
+        }
+      }
+    };
+
+    try {
+      while (!finished) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const events = buffer.split(/\r?\n\r?\n/);
+        buffer = events.pop() || "";
+        events.forEach(processEvent);
+      }
+      buffer += decoder.decode();
+      if (buffer.trim()) processEvent(buffer);
+      return content;
+    } finally {
+      reader.releaseLock();
+    }
+  }
+
+  function extractStreamingDelta(content) {
+    if (typeof content === "string") return content;
+    if (Array.isArray(content)) {
+      return content
+        .map((part) => typeof part === "string" ? part : part?.text || part?.content || "")
+        .join("");
+    }
+    if (content && typeof content === "object") {
+      return content.text || content.content || "";
+    }
+    return "";
   }
 
   function extractMessageContent(content) {
