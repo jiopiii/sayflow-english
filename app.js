@@ -14,8 +14,8 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "1.6.0",
-    expected: { scenes: 13, tasks: 80, lexiconCategories: 11, lexiconMinPerCategory: 50 }
+    contentVersion: "1.7.0",
+    expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
   const STORAGE_KEYS = {
@@ -173,7 +173,7 @@
 
   const SCENE_ORDER = ["hospitality", "farm", "job", "life", "delivery", "transport", "travel", "shopping", "office", "cashier", "retail", "social", "conflict"];
   const SCENE_GENERATION_BRIEF = {
-    hospitality: "咖啡厅和餐厅服务：点单、顾客沟通、过敏原、订单错误、试工、繁忙时段",
+    hospitality: "咖啡厅和餐厅服务：套餐加价、售罄换菜、电话自取、高峰换桌、外卖漏项、预订变更和繁忙时段",
     farm: "农场和工厂：采摘包装、入职、工时、工资、设备、安全、主管沟通",
     job: "WHV 求职入职：找工电话、面试、casual 排班、工资单、请假、换班",
     life: "租房和生活：看房、share house、bond、TFN、银行、GP、账单、维修",
@@ -184,22 +184,22 @@
     office: "办公室工作：早会、任务确认、进度同步、延期、请假、交接和同事沟通",
     cashier: "收银员：现金刷卡、EFTPOS、找零、小票、分单、价格核验和退款审批",
     retail: "Sales 店员：接待、推荐、尺码库存、试衣间、换货、收据和追加销售",
-    social: "职场沟通：small talk、没听清、请假、换班、分歧、澄清",
+    social: "职场沟通：休息时长、下班后消息、私人边界、没听清、请假、换班和分歧",
     conflict: "生活和工作冲突：邻里噪音、合租边界、押金/账单、插队、街头辱骂、路怒、服务纠纷、二手交易；顾客/同事/主管冲突、甩锅、冒犯玩笑、欠薪、排班和安全边界。目标是说明事实、制止冒犯、降级冲突或在必要时升级，不生成泄愤、歧视、威胁或人身攻击模板"
   };
   const SCENE_SCENARIO_POOLS = {
-    hospitality: ["堂食点单", "外卖漏放餐品", "电话订位", "过敏原确认", "上错菜处理", "高峰期买单"],
-    farm: ["采摘标准", "包装质检", "雨天停工", "设备卡料", "工时核对", "新员工安全培训"],
-    job: ["电话投递跟进", "试工自我介绍", "时薪和 loading", "临时改班", "入职材料", "面试后 follow-up"],
-    life: ["预约看房", "退房清洁争议", "热水器维修", "异常电费", "银行账户", "GP 预约"],
-    delivery: ["餐厅取餐", "公寓门禁", "客户不接电话", "酒类查证件", "地址临时变更", "平台申诉"],
-    transport: ["公交换乘", "坐过站", "租车保险", "停车罚款", "轻微剐蹭", "还车油量"],
-    travel: ["提前入住", "青旅噪音", "一日游改期", "失物招领", "游客中心咨询", "行李寄存"],
-    shopping: ["超市找货", "退换尺码", "手机套餐", "药店咨询", "电器故障", "缺货调货"],
-    office: ["早会同步", "会议任务确认", "线上会议故障", "任务延期", "请假交接", "跨同事协作"],
-    cashier: ["现金刷卡", "支付失败", "分单结账", "核价", "最低消费", "酒类查 ID"],
-    retail: ["随便看看", "查库存", "试衣间", "退换政策", "线上下单取货", "缺货调货"],
-    social: ["smoko 闲聊", "没听清任务", "口音误解", "换班", "请假", "请求具体反馈"],
+    hospitality: ["套餐换饮品", "售罄原料换菜", "电话自取", "高峰换桌", "外卖漏餐", "预订人数变更"],
+    farm: ["成熟度判定", "午休临时调整", "包装质检", "设备卡料", "工时核对", "新员工安全培训"],
+    job: ["试工带薪确认", "入职后改 availability", "电话投递跟进", "面试后 follow-up", "临时改班", "工资单问题"],
+    life: ["最终账单", "网络安装预约", "退房清洁争议", "热水器维修", "异常电费", "GP 转诊"],
+    delivery: ["门禁码失灵", "等餐超时", "地址临时变更", "客人不接电话", "安全放餐位置", "酒类查证件"],
+    transport: ["交通卡充值", "共享滑板车扣费", "坐过站", "租车还车", "停车标识", "交通罚款"],
+    travel: ["酒店房型不符", "接车点确认", "提前入住", "行李寄存", "一日游改期", "失物招领"],
+    shopping: ["自助结账多扫", "礼品卡退款", "退换尺码", "手机套餐", "药店咨询", "缺货调货"],
+    office: ["线上会议卡顿", "跨时区开会", "任务延期", "交接优先级", "annual leave", "跨同事协作"],
+    cashier: ["EFTPOS 故障", "取货核验", "退款审批", "核价", "分单结账", "最低消费"],
+    retail: ["线上订单到店退", "价格匹配", "缺货调货", "试衣间", "退换政策", "点击取货"],
+    social: ["确认休息时长", "下班后消息", "同事追问私事", "没听清任务", "请假", "换班"],
     conflict: ["夜间噪音", "合租清洁", "押金扣款", "共同账单", "排队插队", "街头辱骂", "路怒驾驶", "网约车纠纷", "停车堵路", "私自借用物品", "服务态度冲突", "二手交易骂战", "顾客辱骂", "同事甩锅", "主管发火", "冒犯玩笑", "少发工时", "排班强压", "危险操作", "会议打断", "共享任务推诿", "无通知进门"]
   };
 
@@ -263,13 +263,13 @@
       repair: "My apologies. Let me check your order and fix that for you."
     },
     {
-      id: "hospitality-allergy",
+      id: "hospitality-sold-out",
       scene: "hospitality",
-      title: "餐厅确认过敏原",
-      prompt: "客人问这道菜能不能做成无麸质，并说对乳制品过敏。我想确认成分，不擅自保证。",
-      followUp: "Can you check whether the sauce contains dairy or gluten before I order?",
-      followUpZh: "客人可能会要求你先确认酱汁是否含乳制品或麸质。",
-      repair: "I'll check with the kitchen before I confirm that for you."
+      title: "餐厅原料售罄换菜",
+      prompt: "客人点的牛排配酱售罄，我想说明情况，提出两种替代方案，并确认是否愿意更换。",
+      followUp: "I really wanted the mushroom sauce. Is the pepper one spicy?",
+      followUpZh: "客人可能会追问另一种酱是不是辣的。",
+      repair: "Let me check what else the kitchen can do."
     },
     {
       id: "hospitality-take-order",
@@ -281,13 +281,13 @@
       repair: "Let me repeat your order to make sure I have it right."
     },
     {
-      id: "hospitality-guest-smalltalk",
+      id: "hospitality-phone-pickup",
       scene: "hospitality",
-      title: "和咖啡店熟客 small talk",
-      prompt: "客人说今天很热，我想自然接一句，问他要不要加冰，再简单聊一句天气，不影响点单。",
-      followUp: "It's meant to be even hotter tomorrow. Are you working all week?",
-      followUpZh: "客人可能会继续聊天气，并问你这一周是否都上班。",
-      repair: "Sorry, I didn't catch the last part. Are you asking about my shifts?"
+      title: "电话确认外卖自取",
+      prompt: "客人打电话订午餐，我想确认取餐时间、姓名和是否现在就付款，并提醒 check-in 位置。",
+      followUp: "I'll be there around twelve thirty. Should I pay now or at the counter?",
+      followUpZh: "客人可能会确认到店时间，并问现在付款还是柜台付款。",
+      repair: "Could you confirm the name and pickup time for me?"
     },
     {
       id: "farm-induction",
@@ -704,13 +704,13 @@
       repair: "Could I take your name and number in case it comes back in stock?"
     },
     {
-      id: "social-smoko",
+      id: "social-break-time",
       scene: "social",
-      title: "休息时间和同事闲聊",
-      prompt: "休息时同事问我在澳洲待多久。我想简单回答，并问一句他们平时周末做什么。",
-      followUp: "Fair enough. Are you planning to travel around after your farm work?",
-      followUpZh: "同事可能会继续问你农场工作结束后是否打算旅行。",
-      repair: "Sorry, I didn't quite catch that. What did you ask?"
+      title: "确认休息时长",
+      prompt: "休息铃响了，但我担心回去晚了影响产线。我想问同事休息多久、几点要回岗，以及能否分两段休。",
+      followUp: "We normally get fifteen minutes, but the line is still backed up.",
+      followUpZh: "同事可能会说通常休息十五分钟，但产线还在赶工。",
+      repair: "What time do I need to be back on the line?"
     },
     {
       id: "social-clarify",
@@ -738,6 +738,222 @@
       followUp: "I can take your Saturday shift if you cover my Sunday morning. Shall we ask the manager first?",
       followUpZh: "同事可能会提出互换条件，并问是否先征求主管同意。",
       repair: "That works for me. Let's confirm it with the manager."
+    },
+    {
+      id: "hospitality-set-menu",
+      scene: "hospitality",
+      title: "套餐换饮品",
+      prompt: "客人点午餐套餐，想把软饮换成咖啡。我想确认是否允许、需要补多少差价，并说明可选杯型。",
+      followUp: "Can I swap the soft drink for a flat white, and how much extra is it?",
+      followUpZh: "客人可能会确认能否换 flat white，以及需要补多少差价。",
+      repair: "Let me check the swap and price for you."
+    },
+    {
+      id: "hospitality-table-change",
+      scene: "hospitality",
+      title: "高峰调整桌位",
+      prompt: "晚餐高峰时客人要求从两人桌换到靠窗位。我想先查看空位、说明可能等待时间，并给出替代安排。",
+      followUp: "We don't mind waiting, but can we keep our drinks at the table?",
+      followUpZh: "客人可能会愿意等，但问饮料能否先留在原桌。",
+      repair: "I'll check the waitlist and keep your drinks here for now."
+    },
+    {
+      id: "farm-ripeness",
+      scene: "farm",
+      title: "确认采摘成熟度",
+      prompt: "采摘时同一排果子成熟度差别很大。我想请 supervisor 示范一个合格样本，并确认坏果和青果怎么分筐。",
+      followUp: "Don't waste time checking every piece. Just follow the size gauge.",
+      followUpZh: "主管可能会让你别逐个检查，只看尺寸尺。",
+      repair: "Could you show me one good example so I get the standard right?"
+    },
+    {
+      id: "factory-break-change",
+      scene: "farm",
+      title: "午休临时缩短",
+      prompt: "主管临时宣布午休缩短，但没说加班怎么算。我想确认新的休息时间、结束时间和工时记录方式。",
+      followUp: "We need everyone back in twenty minutes. Just write your hours down later.",
+      followUpZh: "主管可能会要求二十分钟后回岗，并让你晚点再自己填工时。",
+      repair: "Could you confirm when the break ends and how the hours are recorded?"
+    },
+    {
+      id: "job-paid-trial",
+      scene: "job",
+      title: "确认试工带薪",
+      prompt: "面试后店长让我周六试工，但没提工资。我想确认试工时长、是否会支付工资，以及需要带哪些材料。",
+      followUp: "It's just a trial shift. Most people do it for experience.",
+      followUpZh: "店长可能会说只是试工，多数人都是为了积累经验。",
+      repair: "Could you confirm the pay and conditions in writing?"
+    },
+    {
+      id: "job-availability-change",
+      scene: "job",
+      title: "修改可用时间",
+      prompt: "入职后店长希望我多上两个晚班，但我要上课。我想说明可调整的日期，并提出固定的 availability。",
+      followUp: "We need more closing shifts. Can you change your classes?",
+      followUpZh: "店长可能会追问你能否调整上课时间。",
+      repair: "I can do some extra shifts, but I need to sort out the timetable first."
+    },
+    {
+      id: "life-final-bill",
+      scene: "life",
+      title: "搬家后的最终账单",
+      prompt: "搬出后能源公司发来一笔 final bill，金额比平时高很多。我想确认计费周期、最后抄表数和付款期限。",
+      followUp: "The final reading was estimated because no one was home. You'll still need to pay by Friday.",
+      followUpZh: "能源公司可能会说最后读数只是估算，但仍要求周五前付款。",
+      repair: "Could you review the reading and send me the usage details?"
+    },
+    {
+      id: "life-internet-install",
+      scene: "life",
+      title: "预约网络安装",
+      prompt: "我想预约宽带安装，并确认 technician 上门时间、是否需要在场、router 会不会一起寄到。",
+      followUp: "The technician can come Tuesday afternoon, but someone must be home.",
+      followUpZh: "客服可能会说明周二下午上门，但必须有人在家。",
+      repair: "Could you confirm the time window and what equipment is included?"
+    },
+    {
+      id: "delivery-gate-code",
+      scene: "delivery",
+      title: "门禁码无效",
+      prompt: "送到公寓时顾客给的 gate code 无效，电话也没人接。我想确认备用入口、放餐位置，并通知平台避免被算超时。",
+      followUp: "The code should work. Wait by the intercom and I'll buzz you in.",
+      followUpZh: "顾客可能会坚持门禁码能用，并让你在对讲机前等。",
+      repair: "The code isn't working. Could you give me another way in or a safe drop-off point?"
+    },
+    {
+      id: "delivery-extra-wait",
+      scene: "delivery",
+      title: "等餐超时沟通",
+      prompt: "餐厅高峰期迟迟没有出餐，系统显示的时间快到了。我想和店员确认还要多久，并通知客人更新等待时间。",
+      followUp: "Another five minutes. We're short-staffed and your order is next.",
+      followUpZh: "店员可能会说还要五分钟，订单正在做，但店里人手不够。",
+      repair: "Could you give me a realistic time so I can update the customer?"
+    },
+    {
+      id: "transport-topup",
+      scene: "transport",
+      title: "交通卡余额不足",
+      prompt: "刷卡进站时显示余额不足。我想问闸机附近哪里能充值、能不能用 card 付款，以及最低充值金额。",
+      followUp: "You'll need to top up before you can get through. The machine is by the lift.",
+      followUpZh: "工作人员可能会让你先充值，并指向电梯旁的机器。",
+      repair: "Could you show me which machine takes a card?"
+    },
+    {
+      id: "transport-scooter-charge",
+      scene: "transport",
+      title: "共享车乱扣费",
+      prompt: "共享电动车结束后多扣了一笔费用。我想说明骑行时间和停车位置，要求查看记录并申请退款。",
+      followUp: "The app says the ride continued for another twenty minutes. Did you lock it properly?",
+      followUpZh: "客服可能会说系统显示车辆又多骑了二十分钟，并问你是否正确锁车。",
+      repair: "Could you check the ride record and tell me why the charge continued?"
+    },
+    {
+      id: "travel-room-mismatch",
+      scene: "travel",
+      title: "酒店房型不符",
+      prompt: "入住时酒店给的房型和订单不一致。我想说明预订内容，要求更换同房型；如果没有房，就确认退款或补差价方案。",
+      followUp: "That's the only room left tonight. You can change rooms tomorrow morning.",
+      followUpZh: "前台可能会说今晚只剩这间，明早才能换房。",
+      repair: "Could you put the room-change plan and any cost in writing?"
+    },
+    {
+      id: "travel-pickup-spot",
+      scene: "travel",
+      title: "一日游接车点",
+      prompt: "一日游前一晚还没收到清楚的上车位置。我想确认 street name、地标和集合时间，并问迟到了怎么办。",
+      followUp: "The bus stops on the corner near the bakery. Be there ten minutes early.",
+      followUpZh: "对方可能会说车停在面包店附近街角，并要求提前十分钟到。",
+      repair: "Could you send me a map pin or the exact address?"
+    },
+    {
+      id: "shopping-self-checkout",
+      scene: "shopping",
+      title: "自助结账多扫",
+      prompt: "自助结账时同一样商品被扫了两次。我想叫工作人员核对清单、取消重复商品，并确认是否影响付款。",
+      followUp: "I'll check the screen. Do you remember which item it was?",
+      followUpZh: "工作人员可能会帮忙看屏幕，并问你还记得是哪件商品。",
+      repair: "Could we void the duplicate before I pay?"
+    },
+    {
+      id: "shopping-gift-card-refund",
+      scene: "shopping",
+      title: "礼品卡退款",
+      prompt: "我用 gift card 买了东西，现在想退款。我想确认退款会回到礼品卡还是现金，以及需要什么凭证。",
+      followUp: "The refund can only go back to a gift card. Is that okay with you?",
+      followUpZh: "店员可能会说退款只能退回礼品卡，并问你是否接受。",
+      repair: "Could you confirm the refund method before I leave?"
+    },
+    {
+      id: "office-audio-cutout",
+      scene: "office",
+      title: "线上会议听不清",
+      prompt: "线上会议声音断续，我没听清自己的 action item。我想请对方重复负责人和 deadlines，并在 chat 里发一遍。",
+      followUp: "My audio keeps cutting out. I'll type it in the chat—can you confirm once you've read it?",
+      followUpZh: "对方可能会说声音一直断，会把内容发到聊天区并让你确认。",
+      repair: "Could you repeat the owner and deadline in the chat?"
+    },
+    {
+      id: "office-timezone",
+      scene: "office",
+      title: "跨时区约会议",
+      prompt: "同事在不同地区，我想约一个双方都能参加的短会。我要确认时区、日期和会议链接。",
+      followUp: "I'm free at nine your time, but it's already late for me. Can we make it thirty minutes?",
+      followUpZh: "同事可能会说你的九点对他太晚，并问能否只开半小时。",
+      repair: "Just to confirm, which time zone are we using?"
+    },
+    {
+      id: "cashier-pos-down",
+      scene: "cashier",
+      title: "刷卡机临时故障",
+      prompt: "EFTPOS 突然不能刷卡，后面顾客开始不耐烦。我想说明只能收现金、指引 ATM 位置，并为等待道歉。",
+      followUp: "I've got no cash. Can I leave the basket and come back later?",
+      followUpZh: "顾客可能会说没带现金，并问能否把购物篮先留在这里。",
+      repair: "You can keep the basket behind the counter if you want to get cash."
+    },
+    {
+      id: "cashier-click-collect-id",
+      scene: "cashier",
+      title: "取货核对身份",
+      prompt: "顾客来拿 click and collect，说手机没电看不到订单号。我想请对方提供姓名和 ID，并在系统中核对。",
+      followUp: "I have my driver's licence. Can you check the order by my name?",
+      followUpZh: "顾客可能会拿出驾照，并问能不能按姓名查订单。",
+      repair: "Let me match your ID with the order before I hand it over."
+    },
+    {
+      id: "retail-online-return",
+      scene: "retail",
+      title: "线上订单到店退",
+      prompt: "顾客想退一件线上下单的商品，但只带了 packing slip。我要确认可以到店处理、检查商品和原支付方式。",
+      followUp: "Do you need the email as well, or is the packing slip enough?",
+      followUpZh: "顾客可能会问只带装箱单够不够，还是还需要邮件。",
+      repair: "Let me check the order and the return condition."
+    },
+    {
+      id: "retail-price-match",
+      scene: "retail",
+      title: "确认价格匹配",
+      prompt: "顾客拿出另一家店的价格，问我们能不能 price match。我想确认品牌和尺码是否一致，再说明本店规则。",
+      followUp: "It's the same model and size. Why can't you match the price?",
+      followUpZh: "顾客可能会强调品牌和尺码都一样，并追问为什么不能匹配价格。",
+      repair: "Let me confirm the product details and what our price-match policy covers."
+    },
+    {
+      id: "social-after-hours",
+      scene: "social",
+      title: "拒绝下班后消息",
+      prompt: "主管晚上发消息让我处理一个不急的表格。我想先确认是否紧急，如果不是，就说明明早会处理。",
+      followUp: "Can you jump on it tonight? It's not urgent, but I'd like it done.",
+      followUpZh: "主管可能会说事情不急，但希望你今晚顺便处理。",
+      repair: "I can do it first thing tomorrow. Let me know if anything urgent changes."
+    },
+    {
+      id: "social-private-question",
+      scene: "social",
+      title: "同事追问私事",
+      prompt: "同事一直追问我的感情和家庭情况。我不想继续聊，想礼貌转开，同时保持正常工作关系。",
+      followUp: "You never tell us anything. Don't you trust us?",
+      followUpZh: "同事可能会追问你为什么什么都不说，并把不分享说成不信任。",
+      repair: "I'd rather keep that private, but I'm happy to talk about something else."
     },
     {
       id: "conflict-neighbor-noise",
@@ -1346,6 +1562,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
   const elements = {
     sceneTabs: document.querySelector("#sceneTabs"),
     taskGrid: document.querySelector("#taskGrid"),
+    randomAllTasksButton: document.querySelector("#randomAllTasksButton"),
     shuffleTasksButton: document.querySelector("#shuffleTasksButton"),
     todayCompletedStat: document.querySelector("#todayCompletedStat"),
     weekCompletedStat: document.querySelector("#weekCompletedStat"),
@@ -1451,6 +1668,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
   let currentGaps = new Set();
   let taskSets = {};
   let taskRotation = loadJson(STORAGE_KEYS.taskRotation, {});
+  let taskView = "scene";
   let taskGenerating = false;
   let activeLexiconCategory = "all";
   let randomLexiconIds = new Set();
@@ -1645,13 +1863,19 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     elements.sceneTabs.addEventListener("click", (event) => {
       const tab = event.target.closest("[data-scene]");
       if (!tab) return;
+      taskView = "scene";
       setActiveScene(tab.dataset.scene);
       renderTasks();
     });
 
     elements.shuffleTasksButton.addEventListener("click", () => {
       if (taskGenerating) return;
-      generateTaskSet(activeScene);
+      shuffleVisibleTasks();
+    });
+
+    elements.randomAllTasksButton.addEventListener("click", () => {
+      if (taskGenerating) return;
+      randomizeAllScenes();
     });
 
     elements.taskGrid.addEventListener("click", (event) => {
@@ -2364,35 +2588,29 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
   }
 
   function buildTaskSets() {
+    const recentAll = asArray(taskRotation?.__allRecent).filter(Boolean).slice(-15);
+    const recentAllContexts = asArray(taskRotation?.__allRecentContexts).filter(Boolean).slice(-6);
     const nextRotation = {};
     SCENE_ORDER.forEach((scene) => {
       const previous = asArray(taskRotation?.[scene]);
       const previousIds = previous.map((item) => item?.id).filter(Boolean);
       const previousBaseIds = previous.map((item) => item?.baseTaskId).filter(Boolean);
-      const selected = pickTasks(scene, previousIds, previousBaseIds);
+      const previousContextIds = previous.map((item) => item?.contextId).filter(Boolean);
+      const selected = pickTasks(scene, previousIds, previousBaseIds, previousContextIds);
       taskSets[scene] = selected;
       nextRotation[scene] = selected.map(taskRotationEntry);
     });
+    if (recentAll.length) nextRotation.__allRecent = recentAll;
+    if (recentAllContexts.length) nextRotation.__allRecentContexts = recentAllContexts;
     taskRotation = nextRotation;
     persistTaskRotation();
   }
 
-  function pickTasks(scene, excludedIds = [], avoidedBaseIds = []) {
+  function pickTasks(scene, excludedIds = [], avoidedBaseIds = [], avoidedContextIds = []) {
     const pool = TASKS.filter((task) => task.scene === scene);
-    const combinations = pool.flatMap((task) => TASK_CONTEXTS.map((context) => {
-      const skill = TASK_SKILLS[(TASKS.indexOf(task) + TASK_CONTEXTS.indexOf(context)) % TASK_SKILLS.length];
-      return {
-        ...task,
-        id: `${task.id}--${context.id}`,
-        baseTaskId: task.id,
-        contextId: context.id,
-        contextLabel: context.label,
-        title: `${context.label} · ${task.title}`,
-        prompt: buildTaskPrompt(context.lead, task.prompt),
-        twist: context.label,
-        skill
-      };
-    }))
+    const combinations = pool.flatMap((task) => TASK_CONTEXTS.map((context) =>
+      createTaskVariant(task, context)
+    ))
       .filter((task) => !excludedIds.includes(task.id));
     const groups = new Map();
     combinations.forEach((task) => {
@@ -2402,12 +2620,107 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     const freshGroups = [...groups.entries()]
       .filter(([baseTaskId]) => !avoidedBaseIds.includes(baseTaskId));
     const selectedGroups = freshGroups.length >= 3 ? freshGroups : [...groups.entries()];
-    return selectedGroups
-      .map(([, tasks]) => tasks[Math.floor(Math.random() * tasks.length)])
-      .map((task) => ({ task, order: Math.random() }))
-      .sort((left, right) => left.order - right.order)
+    const usedContexts = new Set(avoidedContextIds);
+    return shuffleArray(selectedGroups)
+      .map(([, tasks]) => {
+        const available = tasks.filter((task) => !usedContexts.has(task.contextId));
+        const task = randomItem(available.length ? available : tasks);
+        if (task) usedContexts.add(task.contextId);
+        return task;
+      })
+      .filter(Boolean)
       .slice(0, 3)
-      .map(({ task }) => task);
+      .map((task, index) => ({ ...task, skill: TASK_SKILLS[index] }));
+  }
+
+  function createTaskVariant(task, context, skill) {
+    return {
+      ...task,
+      id: `${task.id}--${context.id}`,
+      baseTaskId: task.id,
+      contextId: context.id,
+      contextLabel: context.label,
+      title: `${context.label} · ${task.title}`,
+      prompt: buildTaskPrompt(context.lead, task.prompt),
+      twist: context.label,
+      skill: skill || TASK_SKILLS[
+        (TASKS.indexOf(task) + TASK_CONTEXTS.indexOf(context)) % TASK_SKILLS.length
+      ]
+    };
+  }
+
+  function shuffleVisibleTasks() {
+    if (taskView === "all") {
+      randomizeAllScenes();
+      return;
+    }
+    const currentTasks = taskSets[activeScene] || [];
+    const nextTasks = pickTasks(
+      activeScene,
+      currentTasks.map((task) => task.id),
+      currentTasks.map((task) => task.baseTaskId || task.id),
+      currentTasks.map((task) => task.contextId).filter(Boolean)
+    );
+    taskSets[activeScene] = nextTasks;
+    rememberTaskSet(activeScene, nextTasks);
+    document.documentElement.dataset.taskGeneration = "local-scene";
+    renderTasks();
+    showToast("已换 3 个本场景任务");
+  }
+
+  function randomizeAllScenes() {
+    const recentBaseIds = asArray(taskRotation?.__allRecent).filter(Boolean);
+    const recentContextIds = asArray(taskRotation?.__allRecentContexts).filter(Boolean);
+    const nextTasks = pickRandomTasksAcrossScenes(recentBaseIds, recentContextIds, 3);
+    taskSets.__all = nextTasks;
+    taskView = "all";
+    taskRotation.__allRecent = [
+      ...recentBaseIds,
+      ...nextTasks.map((task) => task.baseTaskId || task.id)
+    ].slice(-15);
+    taskRotation.__allRecentContexts = [
+      ...recentContextIds,
+      ...nextTasks.map((task) => task.contextId).filter(Boolean)
+    ].slice(-6);
+    persistTaskRotation();
+    document.documentElement.dataset.taskGeneration = "local-all-scenes";
+    renderTasks();
+    showToast("已从 13 个场景随机 3 题");
+  }
+
+  function pickRandomTasksAcrossScenes(avoidedBaseIds = [], avoidedContextIds = [], count = 3) {
+    const usedContexts = new Set(avoidedContextIds);
+    const selected = [];
+    const scenes = shuffleArray(SCENE_ORDER.filter((scene) =>
+      TASKS.some((task) => task.scene === scene)
+    ));
+    for (const scene of scenes) {
+      const pool = TASKS.filter((task) => task.scene === scene);
+      const fresh = pool.filter((task) => !avoidedBaseIds.includes(task.id));
+      const task = randomItem(fresh.length ? fresh : pool);
+      const availableContexts = TASK_CONTEXTS.filter((context) =>
+        !usedContexts.has(context.id)
+      );
+      const context = randomItem(availableContexts.length ? availableContexts : TASK_CONTEXTS);
+      if (!task || !context) continue;
+      usedContexts.add(context.id);
+      selected.push(createTaskVariant(task, context, TASK_SKILLS[selected.length]));
+      if (selected.length >= count) break;
+    }
+    return shuffleArray(selected);
+  }
+
+  function shuffleArray(items) {
+    const result = [...items];
+    for (let index = result.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+    }
+    return result;
+  }
+
+  function randomItem(items) {
+    return items.length ? items[Math.floor(Math.random() * items.length)] : null;
   }
 
   function buildTaskPrompt(contextLead, taskPrompt) {
@@ -2425,7 +2738,8 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
   function taskRotationEntry(task) {
     return {
       id: task.id,
-      baseTaskId: task.baseTaskId || task.id
+      baseTaskId: task.baseTaskId || task.id,
+      contextId: task.contextId || ""
     };
   }
 
@@ -2581,9 +2895,13 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
   }
 
   function renderTasks() {
-    const picked = taskSets[activeScene] || pickTasks(activeScene);
+    const isAllSceneView = taskView === "all";
+    const picked = isAllSceneView
+      ? asArray(taskSets.__all)
+      : taskSets[activeScene] || pickTasks(activeScene);
     const tasks = [...picked];
-    if (activeTask?.scene === activeScene && !tasks.some((task) => task.id === activeTask.id)) {
+    if (!isAllSceneView && activeTask?.scene === activeScene &&
+      !tasks.some((task) => task.id === activeTask.id)) {
       tasks.splice(tasks.length - 1, 1, activeTask);
     }
     elements.taskGrid.innerHTML = tasks.map((task, index) => `
@@ -2627,6 +2945,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
   }
 
   function setActiveScene(scene) {
+    taskView = "scene";
     activeScene = SCENE_LABELS[scene] ? scene : "hospitality";
     elements.sceneTabs.querySelectorAll("[data-scene]").forEach((button) => {
       const isActive = button.dataset.scene === activeScene;

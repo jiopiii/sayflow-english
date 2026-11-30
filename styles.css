@@ -420,6 +420,17 @@ textarea:focus-visible {
   margin: 0;
 }
 
+.task-refresh-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.task-refresh-actions .text-button {
+  white-space: nowrap;
+}
+
 .scene-tab {
   flex: 0 0 auto;
   min-width: 96px;
@@ -3051,6 +3062,11 @@ textarea:focus-visible {
   .task-board-heading .scene-tabs {
     order: 2;
     flex-basis: 100%;
+  }
+
+  .task-refresh-actions {
+    order: 1;
+    margin-left: auto;
   }
 
   .scene-tabs {

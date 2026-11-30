@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=20261128-13">
+  <link rel="stylesheet" href="./styles.css?v=20261130-2">
 </head>
 <body>
   <noscript>
@@ -111,7 +111,10 @@
             <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="social">职场沟通</button>
             <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="conflict">冲突 / 边界</button>
           </div>
-          <button class="text-button" id="shuffleTasksButton" type="button">换一组任务 →</button>
+          <div class="task-refresh-actions">
+            <button class="text-button" id="randomAllTasksButton" type="button" title="从全部 13 个场景即时随机，不调用 AI">全场景随机</button>
+            <button class="text-button" id="shuffleTasksButton" type="button" title="从当前场景即时换题，不调用 AI">换一组任务 →</button>
+          </div>
         </div>
 
         <div class="task-grid" id="taskGrid"></div>
@@ -449,10 +452,10 @@
       }, 6000);
     })();
   </script>
-  <script src="./pack.js?v=20261130-1"></script>
+  <script src="./pack.js?v=20261130-2"></script>
   <script src="./lexicon.js?v=20261127-1"></script>
   <script src="./lexicon-extra.js?v=20261118-13"></script>
   <script src="./lexicon-meta.js?v=20261118-2"></script>
-  <script src="./app.js?v=20261130-1"></script>
+  <script src="./app.js?v=20261130-2"></script>
 </body>
 </html>
