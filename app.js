@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "1.7.0",
+    contentVersion: "1.7.1",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -1299,7 +1299,10 @@
 
   const SPOKEN_STYLE_RULES = `
 口语优先：像对真实的澳洲同事、店员、房东或朋友说话，不像写文章，也不要把自己的计划写成第三人称叙述。
-优先短句、缩写、常用动词短语和自然语气，句子通常控制在 8-20 个英文单词；避免整齐排比、长破折号、书面连接词和为了显得高级而复杂化。
+普通表达优先短句，通常控制在 8-20 个英文单词。若原文包含两层以上情绪、态度、犹豫或因果，允许用 1-2 个自然连贯的长句，优先完整保留情绪、自我评价、态度和因果，不为追求短句机械断开。
+按英语母语者的真实说法重组，不逐词直译。需要表达因果、转折或犹豫时，使用 because、so、but、and 等自然连接，不为了显得高级而复杂化。
+不要写 "I'm worried about facing things I don't like." 这种直译结构；更自然的是 "I'm worried because I'd have to deal with a lot of things I don't want to."
+遇到“冷漠、犹豫、创伤触发”等自我评价或心理感受时，按语境选择 cold/cold-hearted、hesitant to、trigger trauma 等说法，不能用固定词替换或过度简化。
 可以用 gonna、pretty、proper、can't be bothered 等常见口语，但不硬塞俚语或语气词。必须完整保留原意、人物、时间、数量、事实和态度。
 `.trim();
 
@@ -1313,7 +1316,7 @@ ${SPOKEN_STYLE_RULES}
 - 使用澳洲工作场景常见表达，如 takeaway、roster、smoko、TFN、super、bond、payslip、PPE。
 - 不编造签证、工时或劳动法规则；相关话题只练表达，并提醒以官方信息为准。
 - 不补写事实，不改变原意。
-- natural_versions 只给 1 个最自然的版本，用 1-2 个短句把核心意思和下一步说清，不能为了凑句数添加事实。
+- natural_versions 只给 1 个最自然的版本。普通内容用 1-2 个短句；情绪、态度、犹豫或因果复杂时，允许用 1-2 个自然连贯的长句，优先保留情绪、自我评价、态度和因果，不能为了凑句数添加事实。
 - useful_chunks 正好从 natural_versions 中提取 3 个可直接照说的语块，类型要区分，不要重复整句；每个只配一句短例句。
 - key_words 给 4-6 个高质量词；必须真实出现在 natural_versions 中。如果整句确实没有足够高价值词，可以少于 4 个，但不能硬凑。
 - 不要拿 order、customer、product、item、job、manager、staff、coffee、received、left、leave、ready 等基础词或其变形凑数。优先 B2/C1、熟词僻义、澳洲 WHV 专用词或容易记混的搭配。
@@ -1398,7 +1401,7 @@ JSON 必须严格使用以下结构：
 ${SPOKEN_STYLE_RULES}
 只输出一个合法 JSON 对象，不要 Markdown。
 严格输出：
-1. natural_versions：只有 1 个最自然版本，1-2 句。
+1. natural_versions：只有 1 个最自然版本。普通内容用 1-2 句；情绪、态度、犹豫或因果复杂时，允许用 1-2 个自然连贯的长句，不为追求短句机械断开。
 2. useful_chunks：正好从英文表达中提取 3 个可直接照说的语块，类型不同，每个含句型和一句短例句。
 3. key_words：4-6 个高质量词，必须出现在英文表达中；过滤 order/customer/product/item/job/manager/staff/received/left/leave/ready 等基础词。每个词只给当前语境义 1 个义项及 1 句短例句，并必须给 homophone_trick 中文谐音“邪修”记忆、memory_trick、真实 word_family。
 4. key_phrases：0-2 个，优先 sort out/take over/hold on/get back to/figure out/be deep in 等口语动词短语。
