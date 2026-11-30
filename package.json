@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "cloudflare:build": "node scripts/build-cloudflare.mjs",
+    "cloudflare:pages:build": "node scripts/build-pages.mjs",
+    "cloudflare:pages:deploy": "npm run cloudflare:pages:build && wrangler pages deploy ../.cloudflare-pages-assets --cwd pages-cloudflare --project-name sayflow-english-pages --branch main --commit-dirty=true",
     "cloudflare:dev": "npm run cloudflare:build && wrangler dev",
     "cloudflare:deploy": "npm run cloudflare:build && wrangler deploy"
   },

@@ -13,10 +13,12 @@ https://jiopiii.github.io/sayflow-english/
 带跨设备同步的 Cloudflare 版本：
 
 ```text
-https://sayflow-english.sayflow-english.workers.dev/
+https://sayflow-english-pages.pages.dev/
 ```
 
-Cloudflare 版使用 Worker + D1，学习数据同步到云端；API Key 和语音设置仍只保存在各设备。首次进入需要输入个人访问密码，登录状态保留 30 天。
+Cloudflare Pages 版使用 `_worker.js` + D1，学习数据同步到云端；API Key 和语音设置仍只保存在各设备。首次进入需要输入个人访问密码，登录状态保留 30 天。
+
+旧地址 `https://sayflow-english.sayflow-english.workers.dev/` 仍保留，但部分中国大陆网络会污染 `workers.dev` DNS 或阻断 TLS，因此不再是主入口。
 
 手机可把该地址添加到主屏幕。GitHub Pages 版的表达卡、自定义词和复习记录只保存在当前设备；Cloudflare 版会同步这些学习数据，但 API Key、模型配置和语音设置仍留在各自设备。
 
@@ -79,7 +81,7 @@ http://localhost:8787
 
 ## Cloudflare 免费部署
 
-Cloudflare Worker 托管网页与 `/api/sync`，D1 保存表达卡、活动记录和自定义词。普通 UI、同步代码和 D1 表结构都在 GitHub 仓库中。
+Cloudflare Pages 使用 `_worker.js` 同时托管网页与 `/api/sync`，D1 保存表达卡、活动记录和自定义词。普通 UI、同步代码和 D1 表结构都在 GitHub 仓库中。
 
 GitHub 自动部署已连接：
 
@@ -87,8 +89,10 @@ GitHub 自动部署已连接：
 - 生产分支：`main`
 - 构建命令：`npm run cloudflare:build`
 - 部署命令：`npx wrangler deploy`
+- Pages 构建命令：`npm run cloudflare:pages:build`
+- Pages 部署命令：`npm run cloudflare:pages:deploy`
 
-推送到 `main` 后会同时触发 GitHub Pages 和 Cloudflare Worker 更新。
+推送到 `main` 后会触发 GitHub Pages 和旧 Worker 更新；Pages 主入口目前使用上述 Pages 命令单独发布。
 
 首次部署：
 
@@ -104,6 +108,12 @@ Worker 需要两个加密变量：
 - `SAYFLOW_PASSWORD`：网站访问密码；
 - `SAYFLOW_SESSION_SECRET`：登录 Cookie 的签名密钥。
 
+Pages 项目 `sayflow-english-pages` 使用同样的两个加密变量，可从 `.dev.vars` 批量上传：
+
+```bash
+npx wrangler pages secret bulk .dev.vars --project-name sayflow-english-pages
+```
+
 更新变量：
 
 ```bash
@@ -111,7 +121,7 @@ npx wrangler secret put SAYFLOW_PASSWORD
 npx wrangler secret put SAYFLOW_SESSION_SECRET
 ```
 
-同步范围只包括表达卡、活动记录和自定义词，不包含 API Base URL、API Key、模型名称、音色和语速。GitHub Pages 与 Workers 是两个不同站点，首次切换到 Cloudflare 时，应先在原站点设置中“导出完整数据”，再在新站点“导入备份”。
+同步范围只包括表达卡、活动记录和自定义词，不包含 API Base URL、API Key、模型名称、音色和语速。GitHub Pages 与 Cloudflare 同步版是两个不同站点，首次切换时应在原站点设置中“导出完整数据”，再在新站点“导入备份”。
 
 该 Worker 采用自建密码会话，以避免 Cloudflare Access 免费层开通时要求绑定支付方式。页面和同步接口都需要先登录。
 
