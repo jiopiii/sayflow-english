@@ -1699,6 +1699,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     elements.endpointInput.value = settings.endpoint || "";
     elements.apiKeyInput.value = settings.apiKey || "";
     elements.modelInput.value = settings.model || "";
+    warmApiConnection();
     const accentInput = document.querySelector(`input[name="accent"][value="${settings.accent || "us"}"]`);
     if (accentInput) accentInput.checked = true;
 
@@ -1970,6 +1971,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
         speechRate: String(formData.get("speechRate") || "0.95")
       };
       localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+      warmApiConnection();
       closeSettings();
       showToast(isApiReady() ? "API 设置已保存" : "设置已保存");
     });
@@ -1983,6 +1985,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
       elements.modelInput.value = "";
       elements.voiceSelect.value = "";
       elements.speechRateInput.value = "0.95";
+      warmApiConnection();
       const usAccent = document.querySelector('input[name="accent"][value="us"]');
       if (usAccent) usAccent.checked = true;
       showToast("API 配置已清除");
@@ -3090,7 +3093,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
       currentResult = normalizeModelData(parsed, input);
       showState("content");
       renderResult(currentResult, { demo: false });
-      scrollToResult();
+      scrollToResult({ immediate: Boolean(activeTask) });
       const timing = {
         requestMs,
         renderMs: Math.round(performance.now() - renderStartedAt),
@@ -3182,6 +3185,32 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     const headers = { "Content-Type": "application/json" };
     if (settings.apiKey) headers.Authorization = `Bearer ${settings.apiKey}`;
     return headers;
+  }
+
+  function warmApiConnection(endpoint = settings.endpoint) {
+    const previous = document.querySelector("#apiPreconnect");
+    if (!endpoint) {
+      previous?.remove();
+      return;
+    }
+    try {
+      const url = new URL(endpoint);
+      if (!["http:", "https:"].includes(url.protocol)) {
+        previous?.remove();
+        return;
+      }
+      const origin = url.origin;
+      if (previous?.href === `${origin}/`) return;
+      previous?.remove();
+      const link = document.createElement("link");
+      link.id = "apiPreconnect";
+      link.rel = "preconnect";
+      link.href = origin;
+      link.crossOrigin = "anonymous";
+      document.head.append(link);
+    } catch {
+      previous?.remove();
+    }
   }
 
   function buildUserPrompt(input, tone) {
@@ -5447,9 +5476,12 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     }, 2600);
   }
 
-  function scrollToResult() {
+  function scrollToResult(options = {}) {
     if (window.innerWidth <= 860) {
-      document.querySelector("#resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector("#resultPanel").scrollIntoView({
+        behavior: options.immediate ? "auto" : "smooth",
+        block: "start"
+      });
     }
   }
 
