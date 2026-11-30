@@ -14,8 +14,8 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "1.5.5",
-    expected: { scenes: 12, tasks: 56, lexiconCategories: 11, lexiconMinPerCategory: 50 }
+    contentVersion: "1.6.0",
+    expected: { scenes: 13, tasks: 80, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
   const STORAGE_KEYS = {
@@ -167,10 +167,11 @@
     cashier: "收银员",
     retail: "Sales / 店员",
     social: "职场沟通",
+    conflict: "冲突 / 边界",
     work: "工作沟通"
   };
 
-  const SCENE_ORDER = ["hospitality", "farm", "job", "life", "delivery", "transport", "travel", "shopping", "office", "cashier", "retail", "social"];
+  const SCENE_ORDER = ["hospitality", "farm", "job", "life", "delivery", "transport", "travel", "shopping", "office", "cashier", "retail", "social", "conflict"];
   const SCENE_GENERATION_BRIEF = {
     hospitality: "咖啡厅和餐厅服务：点单、顾客沟通、过敏原、订单错误、试工、繁忙时段",
     farm: "农场和工厂：采摘包装、入职、工时、工资、设备、安全、主管沟通",
@@ -183,7 +184,8 @@
     office: "办公室工作：早会、任务确认、进度同步、延期、请假、交接和同事沟通",
     cashier: "收银员：现金刷卡、EFTPOS、找零、小票、分单、价格核验和退款审批",
     retail: "Sales 店员：接待、推荐、尺码库存、试衣间、换货、收据和追加销售",
-    social: "职场沟通：small talk、没听清、请假、换班、分歧、澄清"
+    social: "职场沟通：small talk、没听清、请假、换班、分歧、澄清",
+    conflict: "生活和工作冲突：邻里噪音、合租边界、押金/账单、插队、街头辱骂、路怒、服务纠纷、二手交易；顾客/同事/主管冲突、甩锅、冒犯玩笑、欠薪、排班和安全边界。目标是说明事实、制止冒犯、降级冲突或在必要时升级，不生成泄愤、歧视、威胁或人身攻击模板"
   };
   const SCENE_SCENARIO_POOLS = {
     hospitality: ["堂食点单", "外卖漏放餐品", "电话订位", "过敏原确认", "上错菜处理", "高峰期买单"],
@@ -197,7 +199,8 @@
     office: ["早会同步", "会议任务确认", "线上会议故障", "任务延期", "请假交接", "跨同事协作"],
     cashier: ["现金刷卡", "支付失败", "分单结账", "核价", "最低消费", "酒类查 ID"],
     retail: ["随便看看", "查库存", "试衣间", "退换政策", "线上下单取货", "缺货调货"],
-    social: ["smoko 闲聊", "没听清任务", "口音误解", "换班", "请假", "请求具体反馈"]
+    social: ["smoko 闲聊", "没听清任务", "口音误解", "换班", "请假", "请求具体反馈"],
+    conflict: ["夜间噪音", "合租清洁", "押金扣款", "共同账单", "排队插队", "街头辱骂", "路怒驾驶", "网约车纠纷", "停车堵路", "私自借用物品", "服务态度冲突", "二手交易骂战", "顾客辱骂", "同事甩锅", "主管发火", "冒犯玩笑", "少发工时", "排班强压", "危险操作", "会议打断", "共享任务推诿", "无通知进门"]
   };
 
   const GAP_LABELS = {
@@ -735,6 +738,222 @@
       followUp: "I can take your Saturday shift if you cover my Sunday morning. Shall we ask the manager first?",
       followUpZh: "同事可能会提出互换条件，并问是否先征求主管同意。",
       repair: "That works for me. Let's confirm it with the manager."
+    },
+    {
+      id: "conflict-neighbor-noise",
+      scene: "conflict",
+      title: "邻里夜间噪音",
+      prompt: "邻居凌晨还在聚会，音乐很大。我想请对方马上调低音量，并约定以后晚上十点后安静。",
+      followUp: "It's only just past midnight. We're not doing anything wrong.",
+      followUpZh: "邻居可能会说才刚过午夜，他们没做错什么。",
+      repair: "Sorry, could we sort out the noise issue without it turning into an argument?"
+    },
+    {
+      id: "conflict-housemate-cleaning",
+      scene: "conflict",
+      title: "合租厨房边界",
+      prompt: "室友连续几次用完厨房不清理。我想具体说明问题，请对方当晚清理，并一起定一个轮流打扫规则。",
+      followUp: "I was going to clean it later. Why are you making such a big deal out of it?",
+      followUpZh: "室友可能会说自己晚点会清理，并抱怨你小题大做。",
+      repair: "Can we talk about the kitchen without getting personal?"
+    },
+    {
+      id: "conflict-bond-deduction",
+      scene: "conflict",
+      title: "押金扣款争议",
+      prompt: "退房后房东扣了一大笔 bond，却说不清维修项目。我想逐项要求证据和账单，并明确表示不同意扣除。",
+      followUp: "There was damage beyond normal wear and tear. I don't have to send you every receipt.",
+      followUpZh: "房东可能会坚称有超出正常损耗的损坏，但拒绝提供全部收据。",
+      repair: "Could you put the deduction and evidence in writing?"
+    },
+    {
+      id: "conflict-shared-bills",
+      scene: "conflict",
+      title: "合租账单摊牌",
+      prompt: "室友一直不付 shared bills，也不回消息。我想明确欠款、付款期限和下次分摊方式，语气坚定但不辱骂。",
+      followUp: "I've had a lot on. You don't need to be so dramatic about a few dollars.",
+      followUpZh: "室友可能会说自己最近很忙，并指责你为一点钱太夸张。",
+      repair: "I want to sort out the bill, not start a fight."
+    },
+    {
+      id: "conflict-queue-jump",
+      scene: "conflict",
+      title: "超市插队冲突",
+      prompt: "在超市排队时有人直接插到我前面。我想平静指出我一直在排队，请对方回到队尾。",
+      followUp: "I only stepped away for one second. Are you seriously going to make a scene?",
+      followUpZh: "对方可能会说自己只离开了一秒，并反问你为什么要闹事。",
+      repair: "Let's keep this civil. Do you want to sort it out with staff?"
+    },
+    {
+      id: "conflict-street-insult",
+      scene: "conflict",
+      title: "街头被人辱骂",
+      prompt: "在街上有人突然冲我骂脏话。我想不反击、不纠缠，坚定让对方停止并保持距离；如果对方继续靠近，就找店员或保安。",
+      followUp: "What the hell are you looking at? You think you're better than me?",
+      followUpZh: "对方可能会继续用挑衅语气问你在看什么，并出言羞辱。",
+      repair: "I'm not going to stand here and argue with you."
+    },
+    {
+      id: "conflict-road-rage",
+      scene: "conflict",
+      title: "路怒司机骂人",
+      prompt: "另一位司机因为变道冲我按喇叭并骂人。我想不追车、不回骂，只表明退让并尽快离开，必要时记录对方车牌。",
+      followUp: "You cut me off, you idiot! Pull over right now!",
+      followUpZh: "对方可能会辱骂你并命令你靠边停车。",
+      repair: "I'm not going to argue on the road. I'm moving on."
+    },
+    {
+      id: "conflict-rideshare-fare",
+      scene: "conflict",
+      title: "网约车费用争执",
+      prompt: "司机突然要求取消 app 订单并私下提高价格。我想拒绝、确认原订单是否还能继续，并请对方让我安全下车。",
+      followUp: "If you don't pay cash, get out here. Everyone does this.",
+      followUpZh: "司机可能会要求现金支付，并声称大家都这么做，否则让你立即下车。",
+      repair: "Please pull over somewhere safe so we can sort this out."
+    },
+    {
+      id: "conflict-blocked-driveway",
+      scene: "conflict",
+      title: "邻居堵住车道",
+      prompt: "邻居的车挡住我家 driveway，我上班快迟到了。我想请对方马上挪车，并说明以后不要堵住出入口。",
+      followUp: "I'll move it in ten minutes. Stop overreacting.",
+      followUpZh: "邻居可能会说十分钟后挪车，并嫌你反应过度。",
+      repair: "I need access now. Can you move it, please?"
+    },
+    {
+      id: "conflict-borrowed-items",
+      scene: "conflict",
+      title: "室友私自拿东西",
+      prompt: "室友没问就拿走并弄坏了我的东西。我想要求对方承认情况、说明怎么赔偿，并明确以后先征得同意。",
+      followUp: "It's just one thing. Why are you making it such a huge deal?",
+      followUpZh: "室友可能会说只是一个小东西，并指责你太计较。",
+      repair: "It's not about the price. It's about asking first."
+    },
+    {
+      id: "conflict-service-complaint",
+      scene: "conflict",
+      title: "餐厅投诉被顶回来",
+      prompt: "餐厅上错菜后我礼貌投诉，服务员却翻白眼说我太麻烦。我想克制情绪，要求更正、确认是否收费，并请经理处理态度问题。",
+      followUp: "I'm not calling the manager because you made a fuss over nothing.",
+      followUpZh: "服务员可能会拒绝叫经理，并说你是在无理取闹。",
+      repair: "I'd still like the manager to review what happened."
+    },
+    {
+      id: "conflict-marketplace-insult",
+      scene: "conflict",
+      title: "二手交易骂战",
+      prompt: "二手平台买家没成交却发消息骂我，还威胁给差评。我想明确停止辱骂、保留记录，并拒绝继续私下交易。",
+      followUp: "I'm going to report you and tell everyone you're a scammer.",
+      followUpZh: "买家可能会威胁举报你，并散播你是骗子的说法。",
+      repair: "I'm keeping this conversation in the app and reporting the abuse."
+    },
+    {
+      id: "conflict-customer-abuse",
+      scene: "conflict",
+      title: "顾客辱骂店员",
+      prompt: "顾客因为等待时间长对我大喊大叫并骂人。我想先说明规则、制止人身攻击，并请对方冷静；如果继续我就找经理。",
+      followUp: "Don't tell me to calm down! You're bloody useless.",
+      followUpZh: "顾客可能会拒绝冷静，并继续用侮辱性语言攻击你。",
+      repair: "I can help with the wait, but I won't keep being spoken to like that."
+    },
+    {
+      id: "conflict-coworker-blame",
+      scene: "conflict",
+      title: "同事当众甩锅",
+      prompt: "同事在会上把延误说成我的责任，但明明是交接信息没发。我想不吵起来，摆出时间线、分清责任并提出补救办法。",
+      followUp: "I told you what needed doing. Why are you throwing me under the bus?",
+      followUpZh: "同事可能会反过来说你甩锅，并坚称自己已经交代过。",
+      repair: "Let's stick to what was sent and when."
+    },
+    {
+      id: "conflict-manager-yells",
+      scene: "conflict",
+      title: "主管发火制止",
+      prompt: "主管当着同事的面大声指责我，用词很难听。我想说明我愿意解决问题，但不接受被吼或辱骂，并请对方私下沟通。",
+      followUp: "Don't tell me how to talk to my team. Just fix the mistake.",
+      followUpZh: "主管可能会拒绝改变说话方式，并命令你先解决问题。",
+      repair: "I'll fix the issue. I'd still like us to discuss the way this was raised."
+    },
+    {
+      id: "conflict-offensive-joke",
+      scene: "conflict",
+      title: "同事冒犯玩笑",
+      prompt: "同事拿我的口音开玩笑，别人还在笑。我想明确说这不好笑、请对方停止，并保留是否向主管反映的选择。",
+      followUp: "It was just a joke. Can't you take a bit of banter?",
+      followUpZh: "同事可能会说只是开个玩笑，并反问你开不起玩笑。",
+      repair: "I don't find that kind of joke funny. Please stop."
+    },
+    {
+      id: "conflict-unpaid-hours",
+      scene: "conflict",
+      title: "工时工资少发",
+      prompt: "工资单少了我加班的几个小时，主管还说让我别计较。我想列出日期和工时，要求补发，并说明若无法解决会继续正式投诉。",
+      followUp: "We round the hours down. That's just how it works here.",
+      followUpZh: "主管可能会说这里一直都会四舍五入少算工时。",
+      repair: "Could we go through the records and confirm exactly what's owed?"
+    },
+    {
+      id: "conflict-roster-pressure",
+      scene: "conflict",
+      title: "排班临时强压",
+      prompt: "主管在我已请假的时间强行排班，还说不来就别再来。我想确认排班记录、说明已有批准安排，并要求按流程处理。",
+      followUp: "Everyone helps out. If you can't, maybe this job isn't for you.",
+      followUpZh: "主管可能会用团队需要施压，并暗示你不配合就别干了。",
+      repair: "I'm not refusing to discuss it. I need the approved leave dealt with properly."
+    },
+    {
+      id: "conflict-unsafe-coworker",
+      scene: "conflict",
+      title: "同事危险操作",
+      prompt: "同事为了赶进度跳过安全检查，还不耐烦地让我少管闲事。我想立即叫停、说明风险，并请主管确认安全步骤。",
+      followUp: "Relax. Nobody's died from doing it this way.",
+      followUpZh: "同事可能会轻视风险，并说以前这么做也没出事。",
+      repair: "I'm not comfortable continuing until the safe procedure is confirmed."
+    },
+    {
+      id: "conflict-meeting-interrupt",
+      scene: "conflict",
+      title: "会议被打断",
+      prompt: "开会时同事连续打断我，还把我说过的话据为己有。我想礼貌但不退让地拿回发言权，并请主持人确认下一步。",
+      followUp: "Can you just let me finish? We've already covered this.",
+      followUpZh: "同事可能会反过来让你别说了，并说这事已经讨论过。",
+      repair: "I'd like to finish my point, then we can move on."
+    },
+    {
+      id: "conflict-shared-workload",
+      scene: "conflict",
+      title: "同事推卸共同任务",
+      prompt: "共同任务快到期时，同事突然说自己没空，把全部工作推给我。我想重确认分工和截止时间，并要求对方完成原定部分。",
+      followUp: "I've got too much on. You'll have to handle it this time.",
+      followUpZh: "同事可能会说自己太忙，让你这一次全部接手。",
+      repair: "Which part of the original split can you still get done?"
+    },
+    {
+      id: "conflict-landlord-entry",
+      scene: "conflict",
+      title: "房东无通知进门",
+      prompt: "房东没提前通知就想进我租的房间。我想明确拒绝、要求预约时间，并说明需要通知和我的在场安排。",
+      followUp: "It's my property. I can come in whenever I need to.",
+      followUpZh: "房东可能会强调房子是自己的，想什么时候进就什么时候进。",
+      repair: "I'm not comfortable with that. Please arrange a time with me first."
+    },
+    {
+      id: "conflict-public-seat",
+      scene: "conflict",
+      title: "公交占座争执",
+      prompt: "公交上一个人把包放在空座位，说座位有人。我想确认是否真有人、请对方在没人时让座，避免升级成争吵。",
+      followUp: "I told you, someone's sitting there. Just stand somewhere else.",
+      followUpZh: "对方可能会坚持座位有人，并让你去别处站着。",
+      repair: "No worries. I'll ask the driver if the seat is actually taken."
+    },
+    {
+      id: "conflict-friend-public-joke",
+      scene: "conflict",
+      title: "朋友当众冒犯",
+      prompt: "朋友在饭桌上拿我的隐私当笑话，我生气后对方说我开不起玩笑。我想不撕破脸，但明确说边界、要求当众停止。",
+      followUp: "Come on, it was funny. Don't make everything so serious.",
+      followUpZh: "朋友可能会继续打哈哈，并说你太认真。",
+      repair: "I'm serious. That's private, and I want you to stop."
     }
   ];
 

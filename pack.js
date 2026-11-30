@@ -6,11 +6,11 @@ window.SAYFLOW_PACK = {
   locale: "en-AU",
   speechLanguage: "en-US",
   schemaVersion: 4,
-  contentVersion: "1.5.5",
+  contentVersion: "1.6.0",
   storageNamespace: "sayflow",
   expected: {
-    scenes: 12,
-    tasks: 56,
+    scenes: 13,
+    tasks: 80,
     lexiconCategories: 11,
     lexiconMinPerCategory: 50
   },
