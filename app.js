@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "1.7.1",
+    contentVersion: "1.7.2",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -1303,6 +1303,8 @@
 按英语母语者的真实说法重组，不逐词直译。需要表达因果、转折或犹豫时，使用 because、so、but、and 等自然连接，不为了显得高级而复杂化。
 不要写 "I'm worried about facing things I don't like." 这种直译结构；更自然的是 "I'm worried because I'd have to deal with a lot of things I don't want to."
 遇到“冷漠、犹豫、创伤触发”等自我评价或心理感受时，按语境选择 cold/cold-hearted、hesitant to、trigger trauma 等说法，不能用固定词替换或过度简化。
+在个人经历里，“公司”优先 my company；“回老家”优先 go back home；“不喜欢但要面对的事”优先 things I don't want to deal with；“可能会触发”优先 could trigger；不要把可能性和情绪写得过于确定。
+自我评价优先 "I feel like I'm being ..." 这类自然结构，不要机械写成 "it makes me feel ..."。口语中“丧假”可用 time off for bereavement 或 days off for bereavement；bereavement leave 更正式。
 可以用 gonna、pretty、proper、can't be bothered 等常见口语，但不硬塞俚语或语气词。必须完整保留原意、人物、时间、数量、事实和态度。
 `.trim();
 
