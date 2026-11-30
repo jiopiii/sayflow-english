@@ -1299,13 +1299,10 @@
 
   const SPOKEN_STYLE_RULES = `
 口语优先：像对真实的澳洲同事、店员、房东或朋友说话，不像写文章，也不要把自己的计划写成第三人称叙述。
-普通表达优先短句，通常控制在 8-20 个英文单词。若原文包含两层以上情绪、态度、犹豫或因果，允许用 1-2 个自然连贯的长句，优先完整保留情绪、自我评价、态度和因果，不为追求短句机械断开。
-按英语母语者的真实说法重组，不逐词直译。需要表达因果、转折或犹豫时，使用 because、so、but、and 等自然连接，不为了显得高级而复杂化。
-不要写 "I'm worried about facing things I don't like." 这种直译结构；更自然的是 "I'm worried because I'd have to deal with a lot of things I don't want to."
-遇到“冷漠、犹豫、创伤触发”等自我评价或心理感受时，按语境选择 cold/cold-hearted、hesitant to、trigger trauma 等说法，不能用固定词替换或过度简化。
-在个人经历里，“公司”优先 my company；“回老家”优先 go back home；“不喜欢但要面对的事”优先 things I don't want to deal with；“可能会触发”优先 could trigger；不要把可能性和情绪写得过于确定。
-自我评价优先 "I feel like I'm being ..." 这类自然结构，不要机械写成 "it makes me feel ..."。口语中“丧假”可用 time off for bereavement 或 days off for bereavement；bereavement leave 更正式。
-可以用 gonna、pretty、proper、can't be bothered 等常见口语，但不硬塞俚语或语气词。必须完整保留原意、人物、时间、数量、事实和态度。
+普通表达优先短句，通常控制在 8-20 个英文单词。若原意包含多个相互关联的信息、条件、转折、因果或态度，拆成多个短句会损失逻辑或语气时，允许使用 1-2 个自然连贯的长句；按语义关系判断，不按题材或特定情绪词触发。
+按英语母语者的真实说法重组，不逐词直译。优先自然搭配、具体动词和符合语境的语气，避免固定句型，也不为缩短句子而牺牲原意。
+完整保留原文的情绪强度、确定性、犹豫程度、态度、人物、时间、数量和事实，不自行强化、弱化或补充解释。
+可以用 gonna、pretty、proper、can't be bothered 等常见口语，但不硬塞俚语或语气词。
 `.trim();
 
   const SYSTEM_PROMPT = `
@@ -1318,7 +1315,7 @@ ${SPOKEN_STYLE_RULES}
 - 使用澳洲工作场景常见表达，如 takeaway、roster、smoko、TFN、super、bond、payslip、PPE。
 - 不编造签证、工时或劳动法规则；相关话题只练表达，并提醒以官方信息为准。
 - 不补写事实，不改变原意。
-- natural_versions 只给 1 个最自然的版本。普通内容用 1-2 个短句；情绪、态度、犹豫或因果复杂时，允许用 1-2 个自然连贯的长句，优先保留情绪、自我评价、态度和因果，不能为了凑句数添加事实。
+- natural_versions 只给 1 个最自然的版本。普通内容用 1-2 个短句；多个相互关联的信息、条件、转折、因果或态度若拆开会损失逻辑或语气，允许用 1-2 个自然连贯的长句，不能为了凑句数添加事实。
 - useful_chunks 正好从 natural_versions 中提取 3 个可直接照说的语块，类型要区分，不要重复整句；每个只配一句短例句。
 - key_words 给 4-6 个高质量词；必须真实出现在 natural_versions 中。如果整句确实没有足够高价值词，可以少于 4 个，但不能硬凑。
 - 不要拿 order、customer、product、item、job、manager、staff、coffee、received、left、leave、ready 等基础词或其变形凑数。优先 B2/C1、熟词僻义、澳洲 WHV 专用词或容易记混的搭配。
@@ -1403,7 +1400,7 @@ JSON 必须严格使用以下结构：
 ${SPOKEN_STYLE_RULES}
 只输出一个合法 JSON 对象，不要 Markdown。
 严格输出：
-1. natural_versions：只有 1 个最自然版本。普通内容用 1-2 句；情绪、态度、犹豫或因果复杂时，允许用 1-2 个自然连贯的长句，不为追求短句机械断开。
+1. natural_versions：只有 1 个最自然版本。普通内容用 1-2 句；多个相互关联的信息、条件、转折、因果或态度若拆开会损失逻辑或语气，允许用 1-2 个自然连贯的长句。
 2. useful_chunks：正好从英文表达中提取 3 个可直接照说的语块，类型不同，每个含句型和一句短例句。
 3. key_words：4-6 个高质量词，必须出现在英文表达中；过滤 order/customer/product/item/job/manager/staff/received/left/leave/ready 等基础词。每个词只给当前语境义 1 个义项及 1 句短例句，并必须给 homophone_trick 中文谐音“邪修”记忆、memory_trick、真实 word_family。
 4. key_phrases：0-2 个，优先 sort out/take over/hold on/get back to/figure out/be deep in 等口语动词短语。
