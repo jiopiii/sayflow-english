@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check": "node scripts/check-project.mjs && node --check app.js && node --check pack.js && node --check worker.js && node --check scripts/build-cloudflare.mjs && node --check scripts/build-pages.mjs",
     "cloudflare:build": "node scripts/build-cloudflare.mjs",
     "cloudflare:pages:build": "node scripts/build-pages.mjs",
     "cloudflare:pages:deploy": "npm run cloudflare:pages:build && wrangler pages deploy ../.cloudflare-pages-assets --cwd pages-cloudflare --project-name sayflow-english-pages --branch main --commit-dirty=true",

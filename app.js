@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "1.7.6",
+    contentVersion: "1.8.0",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -1297,140 +1297,135 @@
   ];
   const DEFAULT_REPAIR = "Sorry, I didn't catch that. Could you say it again?";
 
-  const SPOKEN_STYLE_RULES = `
-最高目标只有四个：能开口说、能把意思表达清楚、容易学、能反复练熟。不要为了口音、俚语、地区味、高级词或“像母语者”的感觉牺牲可复述性。
-通用口语优先：像自然对话里会说的话，清晰、简洁、顺口，不像写文章，也不要把自己的计划写成第三人称叙述。优先选择用户下一遍就能复述的表达，不限定某个英语地区。
-易学易说是硬标准：先保证用户能凭记忆复述，再考虑词汇价值。事实不变时，优先 A2-B1 高频词、简单主谓宾和常见动词短语；不要为了更“精确”、更正式或凑够重点词，把多个低频名词堆进一句。重点词只能从已经足够简单的译法里筛选，不足 4 个就少给，不能反过来把译文写难。
-普通表达优先短句，通常控制在 8-20 个英文单词。若原意包含多个相互关联的信息、条件、转折、因果或态度，拆成多个短句会损失逻辑或语气时，允许使用 1-2 个自然连贯的长句；按语义关系判断，不按题材或特定情绪词触发。
-按日常英语的真实说法重组，不逐词直译。优先自然搭配、具体动词和符合语境的语气，避免固定句型，也不为缩短句子而牺牲原意。
-完整保留原文的情绪强度、确定性、犹豫程度、态度、人物、时间、数量和事实，不自行强化、弱化或补充解释。
-可以使用 gonna、pretty、kind of、get rid of、figure out 等常见口语形式，但不硬塞俚语、地区词或语气词。
+  const TRANSLATION_RULES = `
+用户的目标只有四个：能开口、能表达、易学、逐步说熟。翻译首先服务于开口复述，不追求地区口音、俚语、高级词或“像母语者”。
+处理顺序固定为：先理解完整原意，再写 natural_versions，最后从已经完成的译文里提取语块和词。任何学习字段都不能反过来改变或推高译文的难度。
+完整保留人物、时间、数量、事实、条件、因果、态度和情绪强度；不补充用户没说的信息，不把第一人称改成第三人称。
+用清楚、常用、容易复述的词和具体动作表达意思。可以合并中文里的重复主语和零碎分句，不要逐词逐句照译。
+普通输入通常写 1-3 句，较长输入写 3-6 句；每个句子以一口能说完为准，只在意思边界处拆开或合并，不机械限制单词数。
+保持第一人称，但相邻句子最多两句用 I / I'm / I've / I'd 开头；其他句子可让物品、时间、原因或结果自然承接，不能为了变化而改变原意。
 `.trim();
 
-  const SYSTEM_PROMPT = `
-你是一名克制、准确、懂中文母语者困难的英语口语教练。当前练习场景以澳洲 WHV 工作与生活为主，但最终目标只有一个：让用户能开口、能表达、易学，并通过反复输出逐步说熟。不要求模仿某个英语国家或地区的口音、俚语和固定说法，也不以考试、高级词汇或“像母语者”为验收标准。
+  const LEARNING_CARD_RULES = `
+语块和重点词只从已经完成的 natural_versions 中提取，不能为了生成学习卡改写译文。
+- useful_chunks 给 0-3 个真实可复用的语块；没有合适语块时允许为空。
+- key_words 给 0-6 个对当前表达真正有用的词；没有数量下限，也没有 B1-C2 等级门槛。基础词或对表达没有帮助的词不要硬塞，没有合适词时返回空数组。
+- 每个 key_words 和 key_phrases 必须原样出现在 natural_versions 中。
+- key_phrases 给 0-2 个，只能是多词搭配或动词短语，不能把整句当词组。
+- level 只是可选难度标签，不参与是否入选的判断；ipa、词族或派生关系不确定时写“暂无”或返回空数组。
+- 每个重点词只保留当前语境义，并可在确有明显区别时再加一个常用义项；当前义项必须只标记一次 in_context: true。
+- 词性只写 n. / v. / adj. / adv. 等缩写；word_family 只留真实派生词，不列过去式、复数、现在分词等语法屈折。
+- 每个重点词必须提供中文谐音“邪修”记忆和一条不重复的拆词、词根或语义联想。
+- 语块、单词和词组不能彼此重复，也不要把基础词当重点词凑数。
+`.trim();
 
-用户会输入中文、英文或中英混合的一句话。请先理解真实意图，再在不改人物、时间、数量、事实、态度和专有名词的前提下，写成清晰、完整、顺口、用户下一遍能复述的通用英语口语。
-${SPOKEN_STYLE_RULES}
-
-必须遵守：
-- 当前任务场景可能发生在澳洲；只在场景本身需要时使用当地名词或专有词，不把澳式俚语、地区说法或模仿口音当作表达标准。
-- 不编造签证、工时或劳动法规则；相关话题只练表达，并提醒以官方信息为准。
-- 不补写事实，不改变原意。
-- natural_versions 的可复述性优先于重点词数量。不要为了产出 4-6 个词汇点而使用低频表达；关键语块和重点词都必须服从同一个简单自然版本。
-- natural_versions 只给 1 个最自然的版本。普通内容用 1-2 个短句；多个相互关联的信息、条件、转折、因果或态度若拆开会损失逻辑或语气，允许用 1-2 个自然连贯的长句，不能为了凑句数添加事实。
-- useful_chunks 正好从 natural_versions 中提取 3 个可直接照说的语块，类型要区分，不要重复整句；每个只配一句短例句。
-- key_words 给 4-6 个高质量词；必须真实出现在 natural_versions 中。如果整句确实没有足够高价值词，可以少于 4 个，但不能硬凑。
-- 不要拿 order、customer、product、item、job、manager、staff、coffee、received、left、leave、ready 等基础词或其变形凑数。优先 B2/C1、熟词僻义、当前场景真实需要的专有词或容易记混的搭配。
-- key_phrases 在 natural_versions 中确有合适表达时给 1-2 个，优先高频口语动词短语（如 sort out、take over、hold on、get back to、figure out、be deep in），说明当前含义并配一个短例句；不能把整句当词组，也不能与重点单词重复。
-- practice_prompts 只给 1 条，必须是能让用户马上重说一遍的中文任务。
-- 语块要能在其他场景重复使用；词组不要把整句当词组，也不要重复语块。
-- 音标不确定时写“暂无”；按用户偏好给 US 或 UK 音标。
-- word_family 只保留真实、可复用的派生关系，不列第三人称单数、过去式、复数等屈折形式。
-- 每个重点单词都必须写 homophone_trick，给一条贴近英文读音的中文“邪修”谐音记忆；即使不是完美谐音，也要给出能连接读音和词义的一句联想，不能省略或留空。
-- memory_trick 写拆词、词根或语义联想；不要和 homophone_trick 重复。
-- 单词和义项词性只写 n./v./adj./adv. 等缩写，不写中文词性。
-- 每个重点单词只列 1-2 个义项：当前语境义项必列；只有在确实存在常见且明显不同的义项时，才再加 1 个。每项配一句短例句，不展开全部词义。
-- 当前语境义项必须标记 in_context: true，且只能标记一个。
-- 不输出 Markdown，不输出解释文字，只输出一个合法 JSON 对象。
-
-JSON 必须严格使用以下结构：
+  const RESULT_SCHEMA = `
 {
   "original": "用户原句",
   "intent": "一句话概括用户真正想表达的意思",
   "natural_versions": [
-    {
-      "style": "natural | work | concise | formal | polite",
-      "text": "地道英文表达"
-    }
+    { "style": "natural | work | concise | polite", "text": "最终英文表达" }
   ],
   "useful_chunks": [
     {
       "type": "整句表达 | 动词搭配 | 礼貌请求 | 确认信息 | 澄清表达 | 救场表达",
-      "chunk": "可直接复用的语块，不要只给一个普通单词",
-      "meaning": "这个语块什么时候用",
-      "example": "用这个语块造一个当前场景相关的英文例句"
+      "chunk": "可直接复用的语块",
+      "meaning": "这个语块的用途",
+      "example": "一个短英文例句"
     }
   ],
   "key_words": [
     {
       "word": "重点单词",
-      "level": "B1 | B2 | C1 | C2",
-      "ipa_us": "美音音标或暂无",
-      "ipa_uk": "英音音标或暂无",
-      "meaning": "当前语境下的中文含义",
+      "level": "可选难度标记",
+      "ipa_us": "音标或暂无",
+      "ipa_uk": "音标或暂无",
+      "meaning": "当前语境义",
       "senses": [
         {
           "pos": "n. | v. | adj. | adv. | prep. | conj. | pron. | interj.",
-          "zh": "该词性的一个常用中文释义",
-          "example": { "en": "体现这个义项的英文例句", "zh": "例句中文翻译" },
+          "zh": "中文释义",
+          "example": { "en": "英文例句", "zh": "中文翻译" },
           "in_context": true
         }
       ],
-      "homophone_trick": "必须填写：中文谐音→词义的一句邪修记忆",
+      "homophone_trick": "中文谐音→词义",
       "memory_trick": "拆词、词根或语义联想",
       "word_family": [
-        { "label": "v.", "value": "implement" },
-        { "label": "n.", "value": "implementation" }
+        { "label": "n. | v. | adj. | adv.", "value": "真实派生词" }
       ]
     }
   ],
   "key_phrases": [
     {
-      "phrase": "check with the kitchen",
-      "level": "B1 | B2 | C1 | C2",
-      "ipa": "词组音标或暂无",
-      "meaning": "当前语境下的中文含义",
+      "phrase": "重点词组",
+      "level": "可选难度标记",
+      "ipa": "音标或暂无",
+      "meaning": "当前含义",
       "memory_method": "split | sound | pun | association",
-      "memory_trick": "一条能拆到拼写或读音的记忆法",
+      "memory_trick": "简短记忆法",
       "phrase_variations": [
-        { "label": "常见变形", "value": "check with the kitchen before ordering" },
-        { "label": "相关表达", "value": "confirm the ingredients" }
+        { "label": "相关表达", "value": "表达" }
       ],
       "examples": [
-        { "en": "英文例句", "zh": "中文意思" }
+        { "en": "英文例句", "zh": "中文翻译" }
       ]
     }
-  ],
-  "practice_prompts": [
-    "让用户马上重说一遍的具体中文任务"
   ]
 }
 `.trim();
 
+  const SYSTEM_PROMPT = `
+你是一名英语口语教练，正在帮助中文母语者把真实场景中的想法说成清楚、容易复述的英语。
+${TRANSLATION_RULES}
+${LEARNING_CARD_RULES}
+
+任务模式要求：
+- natural_versions 只输出 1 个最终版本。
+- practice_prompts 只输出 1 条能让用户马上重说的中文任务。
+- 在 JSON 顶层额外加入 "practice_prompts": ["中文重练任务"]。
+- 当前场景只用于确定语境；不要为了场景标签硬塞当地俚语、法规或用户没提到的事实。
+- 不编造签证、工时或劳动法规则；相关话题只练表达，并提醒以官方信息为准。
+- 不输出 Markdown、解释或额外文字，只输出一个合法 JSON 对象。
+
+严格使用以下结构：
+${RESULT_SCHEMA}
+`.trim();
+
   const FREE_INPUT_PROMPT = `
-你是一名帮助中文母语者提升日常口语的英语教练。唯一目标是让用户能开口、能表达、易学并逐步说熟。把用户输入改写成清晰、完整、顺口、容易复述的通用英语口语，不追求澳式说法、地区俚语、高级词或模仿口音；像说话，不像写文章，不扩写事实。
-${SPOKEN_STYLE_RULES}
-只输出一个合法 JSON 对象，不要 Markdown。
-长段输入按意思分组，不照中文逐句翻译。保持第一人称，但相邻句子最多两句用 I / I'm / I've / I'd 开头；其余句子应让房间、东西、时间、结果等自然承接，不能用连续“I + 动词”堆出机械感，也不能改成第三人称。
-严格输出：
-1. natural_versions：只有 1 个最自然、最容易复述的版本；优先简单动作和结果，不为了重点词数量写成低频名词堆叠。普通内容用 1-2 句；包含多组信息或感受的长段可写 3-6 个短句，必要时配合一个自然长句，并保持句首自然变化。
-2. useful_chunks：正好从英文表达中提取 3 个可直接照说的语块，类型不同，每个含句型和一句短例句。
-3. key_words：从简单译文里筛选 4-6 个高质量词，必须出现在英文表达中；如果简单译法不足 4 个，就少给，不能反向推高译文难度。过滤 order/customer/product/item/job/manager/staff/received/left/leave/ready 等基础词。每个词只给当前语境义 1 个义项及 1 句短例句，并必须给 homophone_trick 中文谐音“邪修”记忆、memory_trick、真实 word_family。
-4. key_phrases：0-2 个，优先 sort out/take over/hold on/get back to/figure out/be deep in 等口语动词短语。
-不输出 practice_prompts。
-JSON 结构：
-{"original":"用户原句","intent":"意图","natural_versions":[{"style":"natural","text":"英文"}],"useful_chunks":[{"type":"类型","chunk":"可复用句型","meaning":"用途","example":"短例句"}],"key_words":[{"word":"单词","level":"B1|B2|C1|C2","ipa_us":"音标或暂无","ipa_uk":"音标或暂无","meaning":"当前语境义","senses":[{"pos":"n.|v.|adj.|adv.","zh":"释义","example":{"en":"短例句","zh":"翻译"},"in_context":true}],"homophone_trick":"中文谐音→词义","memory_trick":"拆词或联想","word_family":[{"label":"n.|v.|adj.|adv.","value":"派生词"}]}],"key_phrases":[{"phrase":"动词短语","level":"B1|B2|C1|C2","ipa":"暂无","meaning":"当前含义","memory_method":"split|sound|pun|association","memory_trick":"简短记忆","phrase_variations":[{"label":"相关表达","value":"表达"}],"examples":[{"en":"短例句","zh":"翻译"}]}]}
+你是一名帮助中文母语者提升日常口语的英语教练。把用户输入改写成清楚、完整、容易复述的通用英语口语，不扩写事实。
+${TRANSLATION_RULES}
+${LEARNING_CARD_RULES}
+
+自由输入要求：
+- natural_versions 只输出 1 个最终版本。
+- 不输出 practice_prompts，不模拟对方对话；自由输入的 JSON 顶层只有结果结构里列出的字段。
+- useful_chunks、key_words 和 key_phrases 都从同一个英文版本中提取；没有合适内容时返回空数组。
+- 不输出 Markdown、解释或额外文字，只输出一个合法 JSON 对象。
+
+严格使用以下结构：
+${RESULT_SCHEMA}
 `.trim();
 
   const TASK_GENERATOR_PROMPT = `
-你是澳洲 WHV 英语口语教练，擅长把日常场景加上“突发变量”变成真正会发生的对话任务。用户当期场景见 user 消息。
-生成 3 个具体、可练、难度递进的任务，分别对应：
-1. skill="open" 开口开启：你主动说明来意，目标说清楚；
-2. skill="follow_up" 应对追问：对方有 follow-up，你要接住；
-3. skill="clarify" 异议/确认：围绕价格、时间、规则或职责确认细节。
-每个任务从以下变量选 1 个，3 个不能重复：快节奏、第一次处理、没被听懂、临时变化、电话沟通、确认细节、嘈杂环境、时间紧迫、对方不满、涉及规则、同事接手、临近下班。
-任务必须像 WHV 真实生活：点单卡壳、房东发消息、工头现场派活、药剂师问症状、客人投诉、同事交接。
-不要教科书题，不要在任务卡里直接给完整答案。
-title 中文 ≤15 字；prompt 用 1-2 句中文写清地点、人物、背景和这一轮要办什么。
-counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合人物和情绪。followUp 是你说完后对方可能接着追问的 1-2 句英语，要带忙、不耐烦、关心、怀疑等真实语气。repair 是没听懂时能说的 1 句救场表达。
+你是英语口语任务设计师。根据 user 消息指定的模式生成 3 个真实、可练、难度递进的任务。
+单场景模式：3 个任务都属于指定场景。
+全场景模式：3 个任务分别来自 3 个不同场景，scene 必须使用允许列表中的 ID。
+三项技能依次覆盖：
+1. open：主动说明来意；
+2. follow_up：接住对方追问；
+3. clarify：确认价格、时间、规则、职责或处理异议。
+每个任务使用一个不同的突发变量：快节奏、第一次处理、没被听懂、临时变化、电话沟通、确认细节、嘈杂环境、时间紧迫、对方不满、涉及规则、同事接手、临近下班。
+场景可以来自工作、生活、出行、消费或沟通，但必须具体、自然、像真实会发生，不要教科书题，也不要在任务卡里直接给完整答案。
+title 用中文且不超过 15 字；prompt 用 1-2 句中文说明地点、人物、背景和这一轮要完成什么。
+counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说完后对方可能继续追问的 1-2 句英语，要符合真实语气；repair 是没听懂时的一句救场表达。
 只输出 JSON：
-{"tasks":[{"title":"中文标题","prompt":"中文场景与目标","skill":"open|follow_up|clarify","twist":"突发变量","counterpart":"English opening line","counterpartZh":"中文解释","followUp":"English follow-up","followUpZh":"中文解释","repair":"English repair"}]}
+{"tasks":[{"scene":"场景 ID","title":"中文标题","prompt":"中文场景与目标","skill":"open|follow_up|clarify","twist":"突发变量","counterpart":"English opening line","counterpartZh":"中文解释","replyBrief":"这一轮回复目标","followUp":"English follow-up","followUpZh":"中文解释","repair":"English repair"}]}
 `.trim();
 
   const LOOKUP_SYSTEM_PROMPT = `
-你是澳洲生活英语词典。根据用户输入，返回一个最匹配的英语单词、词组或澳洲常用表达。
-优先给澳洲生活、工作、交通、租房、银行、餐饮和零售中的用法。
+你是面向中文母语者的英语口语词典。根据用户输入返回一个最匹配的英语单词、词组或日常表达。
+优先给生活、工作、交通、租房、银行、餐饮和零售场景中的常用用法；只有当前场景确实需要时才给当地专有词，不把地区俚语当作默认答案。
 只输出 JSON：{"term":"英文表达","zh":"中文含义","ipa_us":"美音音标或暂无","example":"英文例句","example_zh":"中文意思","category":"cafe|restaurant|shopping|transport|housing|banking|work|office|retail|places|daily"}
 `.trim();
 
@@ -1880,12 +1875,12 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
 
     elements.shuffleTasksButton.addEventListener("click", () => {
       if (taskGenerating) return;
-      shuffleVisibleTasks();
+      void shuffleVisibleTasks();
     });
 
     elements.randomAllTasksButton.addEventListener("click", () => {
       if (taskGenerating) return;
-      randomizeAllScenes();
+      void randomizeAllScenes();
     });
 
     elements.taskGrid.addEventListener("click", (event) => {
@@ -2661,43 +2656,88 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     };
   }
 
-  function shuffleVisibleTasks() {
+  async function shuffleVisibleTasks() {
     if (taskView === "all") {
-      randomizeAllScenes();
+      await randomizeAllScenes();
       return;
     }
-    const currentTasks = taskSets[activeScene] || [];
-    const nextTasks = pickTasks(
-      activeScene,
-      currentTasks.map((task) => task.id),
-      currentTasks.map((task) => task.baseTaskId || task.id),
-      currentTasks.map((task) => task.contextId).filter(Boolean)
-    );
-    taskSets[activeScene] = nextTasks;
-    rememberTaskSet(activeScene, nextTasks);
-    document.documentElement.dataset.taskGeneration = "local-scene";
-    renderTasks();
-    showToast("已换 3 个本场景任务");
+    await generateTaskSet(activeScene);
   }
 
-  function randomizeAllScenes() {
+  async function randomizeAllScenes() {
     const recentBaseIds = asArray(taskRotation?.__allRecent).filter(Boolean);
     const recentContextIds = asArray(taskRotation?.__allRecentContexts).filter(Boolean);
-    const nextTasks = pickRandomTasksAcrossScenes(recentBaseIds, recentContextIds, 3);
-    taskSets.__all = nextTasks;
+    const localFallback = pickRandomTasksAcrossScenes(recentBaseIds, recentContextIds, 3);
+
+    if (!isApiReady()) {
+      applyAllSceneTaskSet(localFallback);
+      document.documentElement.dataset.taskGeneration = "local-all-scenes-no-api";
+      showToast("未配置 API，已从 13 个场景切换本地任务");
+      return;
+    }
+
+    taskView = "all";
+    setTaskGenerationBusy(true, "all");
+    renderTaskLoading("正在用 AI 生成 3 个不同场景的任务…");
+    try {
+      const allowedScenes = SCENE_ORDER.filter((scene) =>
+        TASKS.some((task) => task.scene === scene)
+      );
+      const currentTitles = Object.values(taskSets)
+        .flat()
+        .map((task) => task?.title)
+        .filter(Boolean)
+        .slice(-30);
+      const sceneBriefs = allowedScenes.map((scene) =>
+        `${scene}=${SCENE_LABELS[scene]}：${SCENE_GENERATION_BRIEF[scene]}`
+      ).join("\n");
+      const content = await requestChatCompletion([
+        { role: "system", content: TASK_GENERATOR_PROMPT },
+        {
+          role: "user",
+          content: [
+            "模式：全场景随机",
+            "允许场景：",
+            sceneBriefs,
+            "请生成 3 个任务，每个任务来自不同场景，scene 字段必须使用上面的场景 ID。",
+            `不要重复这些任务：${currentTitles.join("；") || "无"}`,
+            "三项技能和三个突发变量都不能重复。"
+          ].join("\n")
+        }
+      ], { temperature: 0.8, maxTokens: 1600, timeoutMs: 25000 });
+      const generated = normalizeGeneratedTasks(parseModelJson(content), {
+        allowedScenes
+      });
+      const filled = fillTasks(generated, localFallback);
+      if (filled.length < 3) throw new Error("AI 返回的任务数量不足");
+      applyAllSceneTaskSet(filled);
+      document.documentElement.dataset.taskGeneration = "api-all-scenes";
+      showToast("AI 已生成 3 个不同场景的任务");
+    } catch (error) {
+      console.error(error);
+      applyAllSceneTaskSet(localFallback);
+      document.documentElement.dataset.taskGeneration = `fallback:${error.message || String(error)}`;
+      showToast("AI 任务生成失败，已回退到本地任务");
+    } finally {
+      setTaskGenerationBusy(false);
+    }
+  }
+
+  function applyAllSceneTaskSet(tasks) {
+    const recentBaseIds = asArray(taskRotation?.__allRecent).filter(Boolean);
+    const recentContextIds = asArray(taskRotation?.__allRecentContexts).filter(Boolean);
+    taskSets.__all = tasks;
     taskView = "all";
     taskRotation.__allRecent = [
       ...recentBaseIds,
-      ...nextTasks.map((task) => task.baseTaskId || task.id)
+      ...tasks.map((task) => task.baseTaskId || task.id)
     ].slice(-15);
     taskRotation.__allRecentContexts = [
       ...recentContextIds,
-      ...nextTasks.map((task) => task.contextId).filter(Boolean)
+      ...tasks.map((task) => task.contextId).filter(Boolean)
     ].slice(-6);
     persistTaskRotation();
-    document.documentElement.dataset.taskGeneration = "local-all-scenes";
     renderTasks();
-    showToast("已从 13 个场景随机 3 题");
   }
 
   function pickRandomTasksAcrossScenes(avoidedBaseIds = [], avoidedContextIds = [], count = 3) {
@@ -2782,18 +2822,16 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     const localFallback = pickTasks(scene, currentIds, currentBaseIds);
 
     if (!isApiReady()) {
-      document.documentElement.dataset.taskGeneration = "local-no-api";
+      document.documentElement.dataset.taskGeneration = "local-scene-no-api";
       taskSets[scene] = localFallback;
       rememberTaskSet(scene, localFallback);
       if (activeScene === scene) renderTasks();
-      showToast("已换 3 个本地任务");
+      showToast("未配置 API，已切换本地任务");
       return;
     }
 
-    taskGenerating = true;
+    setTaskGenerationBusy(true, "scene");
     document.documentElement.dataset.taskGeneration = "loading";
-    elements.shuffleTasksButton.disabled = true;
-    elements.shuffleTasksButton.textContent = "生成中…";
     if (activeScene === scene) renderTaskLoading();
 
     try {
@@ -2805,6 +2843,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
           role: "user",
           content: [
             `场景：${SCENE_LABELS[scene]}`,
+            `scene 字段固定为：${scene}`,
             `可用范围：${SCENE_GENERATION_BRIEF[scene]}`,
             `本轮子情景：${scenarioIdeas.join("、")}。3 个任务各取一个，不能都围绕同一件事。`,
             focusTerms.length ? `尽量自然融入这些词：${focusTerms.join("、")}` : "",
@@ -2814,11 +2853,13 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
         }
       ], { temperature: 0.8, maxTokens: 1400, timeoutMs: 20000 });
       const generated = normalizeGeneratedTasks(parseModelJson(content), scene);
-      taskSets[scene] = fillTasks(generated, localFallback);
+      const filled = fillTasks(generated, localFallback);
+      if (filled.length < 3) throw new Error("AI 返回的任务数量不足");
+      taskSets[scene] = filled;
       rememberTaskSet(scene, taskSets[scene]);
-      document.documentElement.dataset.taskGeneration = "api";
+      document.documentElement.dataset.taskGeneration = "api-scene";
       if (activeScene === scene) renderTasks();
-      showToast("已生成 3 个新任务");
+      showToast("AI 已生成 3 个新任务");
     } catch (error) {
       console.error(error);
       document.documentElement.dataset.taskGeneration = `fallback:${error.message || String(error)}`;
@@ -2827,10 +2868,20 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
       if (activeScene === scene) renderTasks();
       showToast("新任务生成失败，已换成本地任务");
     } finally {
-      taskGenerating = false;
-      elements.shuffleTasksButton.disabled = false;
-      elements.shuffleTasksButton.textContent = "换一组任务 →";
+      setTaskGenerationBusy(false);
     }
+  }
+
+  function setTaskGenerationBusy(isBusy, mode = "") {
+    taskGenerating = isBusy;
+    elements.shuffleTasksButton.disabled = isBusy;
+    elements.randomAllTasksButton.disabled = isBusy;
+    elements.shuffleTasksButton.textContent = isBusy && mode === "scene"
+      ? "生成中…"
+      : "换一组任务 →";
+    elements.randomAllTasksButton.textContent = isBusy && mode === "all"
+      ? "生成中…"
+      : "全场景随机";
   }
 
   function pickScenarioIdeas(scene, count) {
@@ -2843,14 +2894,25 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     return picked;
   }
 
-  function normalizeGeneratedTasks(data, scene) {
+  function normalizeGeneratedTasks(data, options = {}) {
+    const config = typeof options === "string" ? { scene: options } : options;
+    const defaultScene = SCENE_LABELS[config.scene] ? config.scene : "social";
+    const allowedScenes = asArray(config.allowedScenes).filter((scene) => SCENE_LABELS[scene]);
     const usedTwists = new Set();
+    const usedScenes = new Set();
     return asArray(data?.tasks || data)
       .map((task, index) => {
         const requestedTwist = cleanText(task?.twist || task?.variable || task?.unexpectedVariable);
         const twist = requestedTwist && !usedTwists.has(requestedTwist)
           ? requestedTwist
           : TASK_TWISTS.find((item) => !usedTwists.has(item)) || TASK_TWISTS[index] || "临时变化";
+        let scene = defaultScene;
+        if (allowedScenes.length) {
+          const requestedScene = cleanText(task?.scene);
+          if (!allowedScenes.includes(requestedScene) || usedScenes.has(requestedScene)) return null;
+          scene = requestedScene;
+          usedScenes.add(scene);
+        }
         usedTwists.add(twist);
         return {
           id: `ai-${scene}-${Date.now()}-${index}`,
@@ -2873,6 +2935,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
           repair: cleanText(task?.repair || task?.rescue) || DEFAULT_REPAIR
         };
       })
+      .filter(Boolean)
       .filter((task) => task.title && task.prompt && task.followUp)
       .slice(0, 3);
   }
@@ -2897,11 +2960,11 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     return result.slice(0, 3);
   }
 
-  function renderTaskLoading() {
+  function renderTaskLoading(message = "正在用 AI 生成新的 3 个任务…") {
     elements.taskGrid.innerHTML = `
       <div class="task-loading" aria-live="polite">
         <span></span><span></span><span></span>
-        <p>正在生成新的 3 个任务…</p>
+        <p>${escapeHtml(message)}</p>
       </div>
     `;
   }
@@ -3441,7 +3504,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
       ...asArray(data.key_phrases || data.phrases).map((item) => normalizeLearningItemData(item, "phrase")),
       ...asArray(data.learning_items).map((item) => normalizeLearningItemData(item)),
       ...asArray(data.items).map((item) => normalizeLearningItemData(item))
-    ].filter((item) => item.text && isAdvancedLearningItem(item));
+    ].filter((item) => item.text && isUsefulLearningItem(item));
 
     const seenItems = new Set();
     const items = normalizedItems
@@ -3719,9 +3782,8 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
     }));
   }
 
-  function isAdvancedLearningItem(item) {
+  function isUsefulLearningItem(item) {
     if (!item?.text) return false;
-    const level = String(item.level || "").toLowerCase();
     if (item.type === "word") {
       const text = item.text
         .toLowerCase()
@@ -3730,10 +3792,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
         .trim();
       if (!text || /\s/.test(text)) return false;
       if (isBasicLearningWord(text)) return false;
-      if (!level) return COMMON_HIGH_VALUE_WORDS.has(text);
-      if (/(a1|a2|cet[-\s]?3|basic|初学|基础)/i.test(level)) return false;
-      // CET-4/6 remain compatible with cards saved before the CEFR rule changed.
-      return /(b1|b2|c1|c2|cet[-\s]?4|cet[-\s]?6|four|six|四级|六级)/i.test(level);
+      return true;
     }
 
     if (item.type === "phrase") {
@@ -3742,8 +3801,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
       if (BASIC_LEARNING_PHRASES.has(normalizedText)) return false;
       const parts = item.text.trim().split(/\s+/);
       if (parts.length < 2 || item.text.length > 80) return false;
-      if (/(a1|cet[-\s]?3|basic|初学|基础)/i.test(level)) return false;
-      return !level || /(a2|b1|b2|c1|c2|cet[-\s]?4|cet[-\s]?6|four|six|四级|六级)/i.test(level);
+      return true;
     }
 
     return false;
@@ -4991,7 +5049,7 @@ counterpart 是对方开口或先回应你的 1-2 句自然英语，必须符合
       const previousItems = asArray(entry.result.learningItems);
       const previousChunks = asArray(entry.result.expressionChunks);
       const advancedItems = previousItems
-        .filter(isAdvancedLearningItem)
+        .filter(isUsefulLearningItem)
         .map((item) => ({
           type: item.type,
           text: item.text,
