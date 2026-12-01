@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "1.8.0",
+    contentVersion: "1.8.1",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -3144,7 +3144,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
   }
 
   async function requestAiResult(input) {
-    resetTaskStreamPreview();
+    resetStreamPreview();
     showState("loading");
     elements.generateButton.disabled = true;
     elements.generateButton.querySelector("span:first-child").textContent = "正在组织表达…";
@@ -3153,7 +3153,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
     let lastPreviewText = "";
     let previewShown = false;
     let previewFrame = 0;
-    const handleDelta = activeTask ? (rawContent) => {
+    const handleDelta = (rawContent) => {
       const previewText = extractNaturalVersionPreview(rawContent);
       if (!previewText || previewText === lastPreviewText) return;
       lastPreviewText = previewText;
@@ -3173,7 +3173,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
           scrollToResult({ immediate: true });
         }
       });
-    } : null;
+    };
 
     try {
       const requestStartedAt = performance.now();
@@ -3184,7 +3184,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
         temperature: activeTask ? 0.3 : 0.2,
         maxTokens: activeTask ? 2800 : 2200,
         timeoutMs: 60000,
-        stream: Boolean(activeTask),
+        stream: true,
         onDelta: handleDelta
       });
       const requestMs = Math.round(performance.now() - requestStartedAt);
@@ -3221,7 +3221,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
     }
   }
 
-  function resetTaskStreamPreview() {
+  function resetStreamPreview() {
     elements.loadingResult.classList.remove("has-preview");
     elements.streamPreview.classList.add("hidden");
     elements.streamPreviewText.textContent = "";
