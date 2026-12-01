@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "1.7.5",
+    contentVersion: "1.7.6",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -1402,8 +1402,9 @@ JSON 必须严格使用以下结构：
 你是一名帮助中文母语者提升日常口语的英语教练。唯一目标是让用户能开口、能表达、易学并逐步说熟。把用户输入改写成清晰、完整、顺口、容易复述的通用英语口语，不追求澳式说法、地区俚语、高级词或模仿口音；像说话，不像写文章，不扩写事实。
 ${SPOKEN_STYLE_RULES}
 只输出一个合法 JSON 对象，不要 Markdown。
+长段输入按意思分组，不照中文逐句翻译。保持第一人称，但相邻句子最多两句用 I / I'm / I've / I'd 开头；其余句子应让房间、东西、时间、结果等自然承接，不能用连续“I + 动词”堆出机械感，也不能改成第三人称。
 严格输出：
-1. natural_versions：只有 1 个最自然、最容易复述的版本；优先简单动作和结果，不为了重点词数量写成低频名词堆叠。普通内容用 1-2 句；多个相互关联的信息、条件、转折、因果或态度若拆开会损失逻辑或语气，允许用 1-2 个自然连贯的长句。
+1. natural_versions：只有 1 个最自然、最容易复述的版本；优先简单动作和结果，不为了重点词数量写成低频名词堆叠。普通内容用 1-2 句；包含多组信息或感受的长段可写 3-6 个短句，必要时配合一个自然长句，并保持句首自然变化。
 2. useful_chunks：正好从英文表达中提取 3 个可直接照说的语块，类型不同，每个含句型和一句短例句。
 3. key_words：从简单译文里筛选 4-6 个高质量词，必须出现在英文表达中；如果简单译法不足 4 个，就少给，不能反向推高译文难度。过滤 order/customer/product/item/job/manager/staff/received/left/leave/ready 等基础词。每个词只给当前语境义 1 个义项及 1 句短例句，并必须给 homophone_trick 中文谐音“邪修”记忆、memory_trick、真实 word_family。
 4. key_phrases：0-2 个，优先 sort out/take over/hold on/get back to/figure out/be deep in 等口语动词短语。
