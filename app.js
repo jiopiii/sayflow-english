@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "1.8.1",
+    contentVersion: "1.8.2",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -3197,10 +3197,12 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       currentResult = normalizeModelData(parsed, input);
       showState("content");
       renderResult(currentResult, { demo: false });
-      if (activeTask) {
-        window.requestAnimationFrame(() => scrollToResult({ immediate: true }));
-      } else {
-        scrollToResult();
+      if (!previewShown) {
+        if (activeTask) {
+          window.requestAnimationFrame(() => scrollToResult({ immediate: true }));
+        } else {
+          scrollToResult();
+        }
       }
       const timing = {
         requestMs,

@@ -109,6 +109,7 @@ assert.match(generateBody, /requestChatCompletion\(/);
 assert.match(normalizeBody, /allowedScenes/);
 assert.match(requestAiBody, /const handleDelta = \(rawContent\) =>/);
 assert.match(requestAiBody, /stream: true/);
+assert.match(requestAiBody, /if \(!previewShown\) \{[\s\S]*scrollToResult/);
 assert.doesNotMatch(requestAiBody, /stream: Boolean\(activeTask\)/);
 assert.match(html, /id="randomAllTasksButton"[^>]+title="用 AI/);
 assert.match(html, /id="shuffleTasksButton"[^>]+title="用 AI/);
