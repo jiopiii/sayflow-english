@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "1.7.2",
+    contentVersion: "1.7.3",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -1299,6 +1299,7 @@
 
   const SPOKEN_STYLE_RULES = `
 口语优先：像对真实的澳洲同事、店员、房东或朋友说话，不像写文章，也不要把自己的计划写成第三人称叙述。
+易学易说是硬标准：先保证用户能凭记忆复述，再考虑词汇价值。事实不变时，优先 A2-B1 高频词、简单主谓宾和常见动词短语；不要为了更“精确”、更正式或凑够重点词，把多个低频名词堆进一句。重点词只能从已经足够简单的译法里筛选，不足 4 个就少给，不能反过来把译文写难。
 普通表达优先短句，通常控制在 8-20 个英文单词。若原意包含多个相互关联的信息、条件、转折、因果或态度，拆成多个短句会损失逻辑或语气时，允许使用 1-2 个自然连贯的长句；按语义关系判断，不按题材或特定情绪词触发。
 按英语母语者的真实说法重组，不逐词直译。优先自然搭配、具体动词和符合语境的语气，避免固定句型，也不为缩短句子而牺牲原意。
 完整保留原文的情绪强度、确定性、犹豫程度、态度、人物、时间、数量和事实，不自行强化、弱化或补充解释。
@@ -1315,6 +1316,7 @@ ${SPOKEN_STYLE_RULES}
 - 使用澳洲工作场景常见表达，如 takeaway、roster、smoko、TFN、super、bond、payslip、PPE。
 - 不编造签证、工时或劳动法规则；相关话题只练表达，并提醒以官方信息为准。
 - 不补写事实，不改变原意。
+- natural_versions 的可复述性优先于重点词数量。不要为了产出 4-6 个词汇点而使用低频表达；关键语块和重点词都必须服从同一个简单自然版本。
 - natural_versions 只给 1 个最自然的版本。普通内容用 1-2 个短句；多个相互关联的信息、条件、转折、因果或态度若拆开会损失逻辑或语气，允许用 1-2 个自然连贯的长句，不能为了凑句数添加事实。
 - useful_chunks 正好从 natural_versions 中提取 3 个可直接照说的语块，类型要区分，不要重复整句；每个只配一句短例句。
 - key_words 给 4-6 个高质量词；必须真实出现在 natural_versions 中。如果整句确实没有足够高价值词，可以少于 4 个，但不能硬凑。
@@ -1400,9 +1402,9 @@ JSON 必须严格使用以下结构：
 ${SPOKEN_STYLE_RULES}
 只输出一个合法 JSON 对象，不要 Markdown。
 严格输出：
-1. natural_versions：只有 1 个最自然版本。普通内容用 1-2 句；多个相互关联的信息、条件、转折、因果或态度若拆开会损失逻辑或语气，允许用 1-2 个自然连贯的长句。
+1. natural_versions：只有 1 个最自然、最容易复述的版本；优先简单动作和结果，不为了重点词数量写成低频名词堆叠。普通内容用 1-2 句；多个相互关联的信息、条件、转折、因果或态度若拆开会损失逻辑或语气，允许用 1-2 个自然连贯的长句。
 2. useful_chunks：正好从英文表达中提取 3 个可直接照说的语块，类型不同，每个含句型和一句短例句。
-3. key_words：4-6 个高质量词，必须出现在英文表达中；过滤 order/customer/product/item/job/manager/staff/received/left/leave/ready 等基础词。每个词只给当前语境义 1 个义项及 1 句短例句，并必须给 homophone_trick 中文谐音“邪修”记忆、memory_trick、真实 word_family。
+3. key_words：从简单译文里筛选 4-6 个高质量词，必须出现在英文表达中；如果简单译法不足 4 个，就少给，不能反向推高译文难度。过滤 order/customer/product/item/job/manager/staff/received/left/leave/ready 等基础词。每个词只给当前语境义 1 个义项及 1 句短例句，并必须给 homophone_trick 中文谐音“邪修”记忆、memory_trick、真实 word_family。
 4. key_phrases：0-2 个，优先 sort out/take over/hold on/get back to/figure out/be deep in 等口语动词短语。
 不输出 practice_prompts。
 JSON 结构：
