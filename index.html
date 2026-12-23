@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=20261130-4">
+  <link rel="stylesheet" href="./styles.css?v=20261223-1">
 </head>
 <body>
   <noscript>
@@ -112,6 +112,7 @@
             <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="conflict">冲突 / 边界</button>
           </div>
           <div class="task-refresh-actions">
+            <span class="task-view-indicator" id="taskViewIndicator" role="status" hidden>全场景</span>
             <button class="text-button" id="randomAllTasksButton" type="button" title="用 AI 从不同场景生成 3 个任务；未配置 API 时回退本地">全场景随机</button>
             <button class="text-button" id="shuffleTasksButton" type="button" title="用 AI 生成当前场景的 3 个任务；未配置 API 时回退本地">换一组任务 →</button>
           </div>
@@ -456,10 +457,10 @@
       }, 6000);
     })();
   </script>
-  <script src="./pack.js?v=20261201-7"></script>
+  <script src="./pack.js?v=20261223-1"></script>
   <script src="./lexicon.js?v=20261127-1"></script>
   <script src="./lexicon-extra.js?v=20261118-13"></script>
   <script src="./lexicon-meta.js?v=20261118-2"></script>
-  <script src="./app.js?v=20261209-1"></script>
+  <script src="./app.js?v=20261223-1"></script>
 </body>
 </html>

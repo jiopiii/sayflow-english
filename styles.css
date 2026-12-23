@@ -431,6 +431,27 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+.task-view-indicator {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--green);
+  font-size: 10px;
+  font-weight: 760;
+  white-space: nowrap;
+}
+
+.task-view-indicator[hidden] {
+  display: none;
+}
+
+.scene-tabs.all-scenes .scene-tab {
+  opacity: 0.72;
+}
+
 .scene-tab {
   flex: 0 0 auto;
   min-width: 96px;

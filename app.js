@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "1.8.2",
+    contentVersion: "1.8.3",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -1565,6 +1565,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
 
   const elements = {
     sceneTabs: document.querySelector("#sceneTabs"),
+    taskViewIndicator: document.querySelector("#taskViewIndicator"),
     taskGrid: document.querySelector("#taskGrid"),
     randomAllTasksButton: document.querySelector("#randomAllTasksButton"),
     shuffleTasksButton: document.querySelector("#shuffleTasksButton"),
@@ -2600,6 +2601,9 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
   function buildTaskSets() {
     const recentAll = asArray(taskRotation?.__allRecent).filter(Boolean).slice(-15);
     const recentAllContexts = asArray(taskRotation?.__allRecentContexts).filter(Boolean).slice(-6);
+    const recentAllFingerprints = asArray(taskRotation?.__allRecentFingerprints)
+      .filter(Boolean)
+      .slice(-18);
     const nextRotation = {};
     SCENE_ORDER.forEach((scene) => {
       const previous = asArray(taskRotation?.[scene]);
@@ -2612,6 +2616,9 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
     });
     if (recentAll.length) nextRotation.__allRecent = recentAll;
     if (recentAllContexts.length) nextRotation.__allRecentContexts = recentAllContexts;
+    if (recentAllFingerprints.length) {
+      nextRotation.__allRecentFingerprints = recentAllFingerprints;
+    }
     taskRotation = nextRotation;
     persistTaskRotation();
   }
@@ -2668,9 +2675,27 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
   }
 
   async function randomizeAllScenes() {
-    const recentBaseIds = asArray(taskRotation?.__allRecent).filter(Boolean);
-    const recentContextIds = asArray(taskRotation?.__allRecentContexts).filter(Boolean);
-    const localFallback = pickRandomTasksAcrossScenes(recentBaseIds, recentContextIds, 3);
+    const currentTasks = taskView === "all"
+      ? asArray(taskSets.__all)
+      : asArray(taskSets[activeScene]);
+    const recentBaseIds = [...new Set([
+      ...asArray(taskRotation?.__allRecent).filter(Boolean),
+      ...currentTasks.map((task) => task.baseTaskId || task.id).filter(Boolean)
+    ])];
+    const recentContextIds = [...new Set([
+      ...asArray(taskRotation?.__allRecentContexts).filter(Boolean),
+      ...currentTasks.map((task) => task.contextId).filter(Boolean)
+    ])];
+    const avoidedFingerprints = collectTaskFingerprints([
+      ...asArray(taskRotation?.__allRecentFingerprints),
+      ...currentTasks
+    ]);
+    const localFallback = pickRandomTasksAcrossScenes(
+      recentBaseIds,
+      recentContextIds,
+      3,
+      avoidedFingerprints
+    );
 
     if (!isApiReady()) {
       applyAllSceneTaskSet(localFallback);
@@ -2680,6 +2705,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
     }
 
     taskView = "all";
+    syncTaskHubViewState();
     setTaskGenerationBusy(true, "all");
     renderTaskLoading("正在用 AI 生成 3 个不同场景的任务…");
     try {
@@ -2711,11 +2737,25 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       const generated = normalizeGeneratedTasks(parseModelJson(content), {
         allowedScenes
       });
-      const filled = fillTasks(generated, localFallback);
+      const filled = mergeFreshTaskSet(
+        generated,
+        localFallback,
+        avoidedFingerprints,
+        3
+      );
       if (filled.length < 3) throw new Error("AI 返回的任务数量不足");
       applyAllSceneTaskSet(filled);
-      document.documentElement.dataset.taskGeneration = "api-all-scenes";
-      showToast("AI 已生成 3 个不同场景的任务");
+      const aiCount = filled.filter((task) => String(task.id).startsWith("ai-")).length;
+      if (aiCount === 3) {
+        document.documentElement.dataset.taskGeneration = "api-all-scenes";
+        showToast("AI 已生成 3 个不同场景的新任务");
+      } else if (aiCount > 0) {
+        document.documentElement.dataset.taskGeneration = "api-all-scenes-mixed";
+        showToast(`AI 返回 ${aiCount} 个新任务，其余已用本地任务补齐`);
+      } else {
+        document.documentElement.dataset.taskGeneration = "api-duplicates-local-fallback";
+        showToast("AI 返回的任务与当前重复，已切换为本地新任务");
+      }
     } catch (error) {
       console.error(error);
       applyAllSceneTaskSet(localFallback);
@@ -2729,6 +2769,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
   function applyAllSceneTaskSet(tasks) {
     const recentBaseIds = asArray(taskRotation?.__allRecent).filter(Boolean);
     const recentContextIds = asArray(taskRotation?.__allRecentContexts).filter(Boolean);
+    const recentFingerprints = asArray(taskRotation?.__allRecentFingerprints).filter(Boolean);
     taskSets.__all = tasks;
     taskView = "all";
     taskRotation.__allRecent = [
@@ -2739,28 +2780,55 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       ...recentContextIds,
       ...tasks.map((task) => task.contextId).filter(Boolean)
     ].slice(-6);
+    taskRotation.__allRecentFingerprints = collectTaskFingerprints([
+      ...recentFingerprints,
+      ...tasks
+    ]).slice(-18);
     persistTaskRotation();
+    syncTaskHubViewState();
     renderTasks();
   }
 
-  function pickRandomTasksAcrossScenes(avoidedBaseIds = [], avoidedContextIds = [], count = 3) {
+  function pickRandomTasksAcrossScenes(
+    avoidedBaseIds = [],
+    avoidedContextIds = [],
+    count = 3,
+    avoidedFingerprints = []
+  ) {
     const usedContexts = new Set(avoidedContextIds);
     const selected = [];
+    const selectedScenes = new Set();
     const scenes = shuffleArray(SCENE_ORDER.filter((scene) =>
       TASKS.some((task) => task.scene === scene)
     ));
-    for (const scene of scenes) {
-      const pool = TASKS.filter((task) => task.scene === scene);
-      const fresh = pool.filter((task) => !avoidedBaseIds.includes(task.id));
-      const task = randomItem(fresh.length ? fresh : pool);
-      const availableContexts = TASK_CONTEXTS.filter((context) =>
-        !usedContexts.has(context.id)
-      );
-      const context = randomItem(availableContexts.length ? availableContexts : TASK_CONTEXTS);
-      if (!task || !context) continue;
-      usedContexts.add(context.id);
-      selected.push(createTaskVariant(task, context, TASK_SKILLS[selected.length]));
-      if (selected.length >= count) break;
+    const selectFresh = (requireUnseenContent) => {
+      for (const scene of scenes) {
+        if (selected.length >= count) break;
+        if (selectedScenes.has(scene)) continue;
+        const pool = TASKS.filter((task) => task.scene === scene);
+        const fresh = pool.filter((task) => !avoidedBaseIds.includes(task.id));
+        const taskPool = fresh.length ? fresh : pool;
+        const candidates = taskPool.flatMap((task) =>
+          TASK_CONTEXTS
+            .filter((context) => !usedContexts.has(context.id))
+            .map((context) => createTaskVariant(task, context))
+        ).filter((task) =>
+          !requireUnseenContent || !isDuplicateTask(task, avoidedFingerprints)
+        );
+        const candidate = randomItem(candidates);
+        if (!candidate) continue;
+        usedContexts.add(candidate.contextId);
+        selectedScenes.add(scene);
+        selected.push({
+          ...candidate,
+          skill: TASK_SKILLS[selected.length]
+        });
+      }
+    };
+    selectFresh(true);
+    if (selected.length < count) {
+      // Recent-content protection is strict first; built-in base-ID avoidance still applies.
+      selectFresh(false);
     }
     return shuffleArray(selected);
   }
@@ -2776,6 +2844,86 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
 
   function randomItem(items) {
     return items.length ? items[Math.floor(Math.random() * items.length)] : null;
+  }
+
+  function normalizeTaskFingerprintText(value) {
+    return String(value || "")
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "");
+  }
+
+  function taskContentFingerprint(task) {
+    return [
+      normalizeTaskFingerprintText(task?.scene),
+      normalizeTaskFingerprintText(task?.title),
+      normalizeTaskFingerprintText(task?.prompt)
+    ].join("\n");
+  }
+
+  function collectTaskFingerprints(items = []) {
+    return [...new Set(
+      asArray(items)
+        .map((item) => typeof item === "string" ? item : taskContentFingerprint(item))
+        .filter(Boolean)
+        .map((fingerprint) => fingerprint.normalize("NFKC").toLowerCase())
+    )];
+  }
+
+  function readTaskFingerprint(value) {
+    const [scene = "", title = "", prompt = ""] = String(value || "").split("\n");
+    return { scene, title, prompt };
+  }
+
+  function taskTextBigrams(value) {
+    const characters = Array.from(value);
+    if (characters.length < 2) return new Set(characters);
+    const bigrams = new Set();
+    for (let index = 0; index < characters.length - 1; index += 1) {
+      bigrams.add(`${characters[index]}${characters[index + 1]}`);
+    }
+    return bigrams;
+  }
+
+  function areTaskFingerprintsDuplicate(left, right) {
+    if (!left || !right) return false;
+    if (left === right) return true;
+    const first = readTaskFingerprint(left);
+    const second = readTaskFingerprint(right);
+    if (first.scene !== second.scene) return false;
+    if (first.title && first.title === second.title) return true;
+    if (first.prompt && first.prompt === second.prompt) return true;
+    const firstBigrams = taskTextBigrams(`${first.title}${first.prompt}`);
+    const secondBigrams = taskTextBigrams(`${second.title}${second.prompt}`);
+    if (!firstBigrams.size || !secondBigrams.size) return false;
+    let overlap = 0;
+    firstBigrams.forEach((item) => {
+      if (secondBigrams.has(item)) overlap += 1;
+    });
+    return (2 * overlap) / (firstBigrams.size + secondBigrams.size) >= 0.9;
+  }
+
+  function isDuplicateTask(task, seenFingerprints = []) {
+    const fingerprint = taskContentFingerprint(task);
+    return asArray(seenFingerprints)
+      .filter(Boolean)
+      .some((seen) => areTaskFingerprintsDuplicate(fingerprint, seen));
+  }
+
+  function mergeFreshTaskSet(
+    generated = [],
+    fallback = [],
+    avoidedFingerprints = [],
+    count = 3
+  ) {
+    const result = [];
+    const seen = collectTaskFingerprints(avoidedFingerprints);
+    [...asArray(generated), ...asArray(fallback)].forEach((task) => {
+      if (result.length >= count || isDuplicateTask(task, seen)) return;
+      result.push(task);
+      seen.push(taskContentFingerprint(task));
+    });
+    return result;
   }
 
   function buildTaskPrompt(contextLead, taskPrompt) {
@@ -2973,6 +3121,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
   }
 
   function renderTasks() {
+    syncTaskHubViewState();
     const isAllSceneView = taskView === "all";
     const picked = isAllSceneView
       ? asArray(taskSets.__all)
@@ -3025,11 +3174,20 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
   function setActiveScene(scene) {
     taskView = "scene";
     activeScene = SCENE_LABELS[scene] ? scene : "hospitality";
+    syncTaskHubViewState();
+  }
+
+  function syncTaskHubViewState() {
+    const isAllSceneView = taskView === "all";
+    elements.sceneTabs.classList.toggle("all-scenes", isAllSceneView);
     elements.sceneTabs.querySelectorAll("[data-scene]").forEach((button) => {
-      const isActive = button.dataset.scene === activeScene;
+      const isActive = !isAllSceneView && button.dataset.scene === activeScene;
       button.classList.toggle("active", isActive);
       button.setAttribute("aria-selected", String(isActive));
     });
+    if (elements.taskViewIndicator) {
+      elements.taskViewIndicator.hidden = !isAllSceneView;
+    }
   }
 
   function clearActiveTask(options = {}) {

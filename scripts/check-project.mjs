@@ -101,10 +101,14 @@ const allScenesBody = functionBody(app, "randomizeAllScenes");
 const generateBody = functionBody(app, "generateTaskSet");
 const normalizeBody = functionBody(app, "normalizeGeneratedTasks");
 const requestAiBody = functionBody(app, "requestAiResult");
+const allScenesAiRequests = allScenesBody.match(/requestChatCompletion\(/g) || [];
 assert.match(shuffleBody, /await generateTaskSet\(activeScene\)/);
 assert.match(shuffleBody, /await randomizeAllScenes\(\)/);
 assert.match(allScenesBody, /requestChatCompletion\(/);
 assert.match(allScenesBody, /normalizeGeneratedTasks\([\s\S]*allowedScenes/);
+assert.match(allScenesBody, /mergeFreshTaskSet\(/);
+assert.match(allScenesBody, /avoidedFingerprints/);
+assert.equal(allScenesAiRequests.length, 1, "全场景随机只能发起一次 AI 请求");
 assert.match(generateBody, /requestChatCompletion\(/);
 assert.match(normalizeBody, /allowedScenes/);
 assert.match(requestAiBody, /const handleDelta = \(rawContent\) =>/);
@@ -197,6 +201,82 @@ const invalidMixedTasks = normalizeGeneratedTasks(
 );
 assert.equal(invalidMixedTasks.length, 1, "无效或重复场景的任务应被丢弃");
 assert.equal(invalidMixedTasks[0].scene, "life");
+
+const fingerprintFactory = new Function(
+  "asArray",
+  [
+    "normalizeTaskFingerprintText",
+    "taskContentFingerprint",
+    "collectTaskFingerprints",
+    "readTaskFingerprint",
+    "taskTextBigrams",
+    "areTaskFingerprintsDuplicate",
+    "isDuplicateTask",
+    "mergeFreshTaskSet"
+  ].map((name) => functionBody(app, name)).join("\n") +
+  "\nreturn { taskContentFingerprint, collectTaskFingerprints, isDuplicateTask, mergeFreshTaskSet };"
+)(function asArray(value) {
+  if (Array.isArray(value)) return value;
+  if (value === null || typeof value === "undefined" || value === "") return [];
+  return [value];
+});
+const currentTask = {
+  scene: "office",
+  title: "和同事换班",
+  prompt: "同事临时请我代班，我需要确认时间。"
+};
+const repeatedTask = {
+  scene: "office",
+  title: "和同事换班！",
+  prompt: "同事临时请我代班，我需要确认时间"
+};
+const freshAiTask = {
+  scene: "shopping",
+  title: "退货运费",
+  prompt: "店员说退货运费需要我自己承担。"
+};
+const freshLocalTask = {
+  scene: "travel",
+  title: "行李晚到",
+  prompt: "机场说行李明天才能送到酒店。"
+};
+const freshLocalTaskTwo = {
+  scene: "life",
+  title: "热水器维修",
+  prompt: "房东说维修人员明天下午会上门。"
+};
+const currentFingerprints = fingerprintFactory.collectTaskFingerprints([currentTask]);
+assert.equal(
+  fingerprintFactory.isDuplicateTask(repeatedTask, currentFingerprints),
+  true,
+  "标点或空格不同但内容相同的任务仍应判重"
+);
+assert.equal(
+  fingerprintFactory.isDuplicateTask(freshAiTask, currentFingerprints),
+  false,
+  "不同场景的新任务不应被误判为重复"
+);
+const mixedFreshSet = fingerprintFactory.mergeFreshTaskSet(
+  [repeatedTask, freshAiTask],
+  [freshLocalTask, currentTask, freshLocalTaskTwo],
+  currentFingerprints,
+  3
+);
+assert.deepEqual(
+  mixedFreshSet.map((task) => task.title),
+  [freshAiTask.title, freshLocalTask.title, freshLocalTaskTwo.title],
+  "重复的 AI 任务应被丢弃并由本地新任务补齐"
+);
+assert.equal(
+  fingerprintFactory.mergeFreshTaskSet(
+    [repeatedTask],
+    [currentTask],
+    currentFingerprints,
+    1
+  ).length,
+  0,
+  "当前和近期指纹必须阻止重复任务进入结果"
+);
 
 const appVersion = app.match(/contentVersion: "([^"]+)"/)?.[1];
 const packVersion = pack.match(/contentVersion: "([^"]+)"/)?.[1];
