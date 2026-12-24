@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "2.2.0",
+    contentVersion: "2.2.1",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -2833,7 +2833,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       .map((entry) => renderLookupCard(entry, Boolean(entry.aiLookup)))
       .join("");
 
-    if (!localResults.length) {
+    if (!results.length) {
       if (isApiReady()) {
         elements.lookupAiButton.classList.remove("hidden");
         elements.lookupAiButton.disabled = false;
