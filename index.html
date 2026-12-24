@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=20261223-1">
+  <link rel="stylesheet" href="./styles.css?v=20261224-2">
 </head>
 <body>
   <noscript>
@@ -69,6 +69,26 @@
   </header>
 
   <main class="page-shell">
+    <nav class="flow-tabs" aria-label="练习方式">
+      <button data-view="meet">遇见</button><button data-view="day">聊我的一天</button>
+      <button data-view="study">专项练习</button>
+    </nav>
+    <section id="flow" aria-label="生活对话">
+      <div id="postcard">
+        <svg aria-hidden="true" viewBox="0 0 320 160" fill="none">
+          <circle cx="205" cy="58" r="39" fill="#ff9863"/>
+          <path d="M0 125Q60 79 120 106T320 77V160H0" fill="#83c7d2"/>
+          <path d="M130 136q94-14 190-4v28H18" fill="#478bbe"/>
+          <path d="M197 111q38-7 76-4m-66 11h27m-82 24h43" stroke="#fff7de" stroke-width="3"/>
+          <path d="M110 106Q88 79 66 70Q92 68 119 83Q128 52 159 37Q145 73 148 84Q165 67 185 68L162 106" fill="#fffbee" stroke="#244579" stroke-width="2"/>
+          <path d="M90 106h86l-9 9H97zM119 84l9 19 19-19-9 22h-13" fill="#244579"/>
+          <path d="M50 46q10-3 16 5 1-9 13-10m8-15q6-1 9 5 2-6 9-6" stroke="#244579" stroke-width="2"/>
+        </svg>
+        <small id="place"></small><h1 id="headline"></h1>
+      </div>
+      <div id="conversation" aria-live="polite"></div>
+      <div class="flow-actions"><button id="backScene">← 上一个</button><button id="nextScene">换个故事 →</button></div>
+    </section>
     <section class="task-hub" aria-labelledby="taskHubTitle">
       <div class="task-hero">
         <div class="task-hero-copy">
@@ -153,6 +173,7 @@
             <span id="micLabel">点击说话</span>
           </button>
 
+          <button type="button" id="voiceLang" aria-label="切换语音输入语言" title="切换语音输入语言">中文语音</button>
           <div class="tone-options" id="toneOptions">
             <button class="tone-chip active" type="button" data-tone="natural">自然</button>
             <button class="tone-chip" type="button" data-tone="work">工作</button>
@@ -457,10 +478,10 @@
       }, 6000);
     })();
   </script>
-  <script src="./pack.js?v=20261223-1"></script>
+  <script src="./pack.js?v=20261224-2"></script>
   <script src="./lexicon.js?v=20261127-1"></script>
   <script src="./lexicon-extra.js?v=20261118-13"></script>
   <script src="./lexicon-meta.js?v=20261118-2"></script>
-  <script src="./app.js?v=20261223-1"></script>
+  <script src="./app.js?v=20261224-2"></script>
 </body>
 </html>

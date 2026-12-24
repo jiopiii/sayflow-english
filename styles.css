@@ -3329,3 +3329,54 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* SayFlow · seaside conversations */
+body[data-view]{background:#f8f6ef;color:#183553;--ink:#183553;--primary:#254fb4}
+body[data-view] .topbar{background:transparent;box-shadow:none;border:0}
+body[data-view] .brand-mark,body[data-view] #generateButton{background:#244eb4;color:white}
+.flow-tabs,.flow-actions{display:flex;align-items:center;gap:6px}
+.flow-tabs{margin:0 auto 20px;justify-content:center}
+.flow-tabs button,.flow-actions button,.bubble button{background:none;border:0;color:#49607c;font-size:14px;padding:9px 15px;cursor:pointer;border-radius:22px}
+.flow-tabs [aria-pressed=true]{background:#183553;color:white}
+body[data-view=study] #flow,body:not([data-view=study]) :is(.task-hub,.result-card,.composer-footer,.composer-card>.card-heading){display:none!important}
+body:not([data-view=study]) .page-shell{display:block;width:min(700px,94%);margin:12px auto 80px;padding:0}
+#flow{background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 4px 26px #29406109}
+#postcard{background:#dcebf8;position:relative;padding:34px 6%;isolation:isolate;touch-action:pan-y}
+#postcard svg{position:absolute;bottom:0;right:0;width:46%;max-height:100%;z-index:-1}
+#postcard small{color:#305987;letter-spacing:1px}
+#postcard h1{font-size:clamp(21px,4vw,31px);margin:8px 0 0;line-height:1.3;letter-spacing:-.03em;color:#183553}
+#conversation{padding:6px 6% 0;overflow-wrap:anywhere}
+.bubble,.flow-status{margin:18px 0 0;width:90%}
+.bubble p,.flow-status{font:500 clamp(21px,3vw,27px)/1.38 Georgia,serif;color:#193759;letter-spacing:-.01em;margin-bottom:6px}
+.bubble p{margin-top:0}
+.bubble.mine{margin-left:auto;background:#edf3ff;border-radius:17px 17px 2px 17px;padding:14px 18px}
+.bubble button{padding:5px 15px 5px 0;text-align:left;font-size:13px;color:#2954ae}
+.flow-actions{justify-content:space-between;padding:10px 4% 14px}
+#nextScene{margin-left:auto;font-weight:600;color:#244eb4}
+.flow-actions button:hover,.bubble button:hover{background:#eff5fd}
+body:not([data-view=study]) .workspace{display:block;margin-top:14px}
+body:not([data-view=study]) .composer-card{position:static;min-height:0;background:white;border:1px solid #dde3eb;box-shadow:none;padding:18px;border-radius:24px}
+body:not([data-view=study]) #sourceInput{min-height:60px;height:74px;font-size:17px}
+body:not([data-view=study]) .composer-field{min-height:0;margin:0;background:white;border:none}
+body:not([data-view=study]) .composer-actionbar{margin:8px 0 0;position:static;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body:not([data-view=study]) #generateButton{margin-left:auto;width:auto;min-width:108px;padding:0 18px;border-radius:24px;box-shadow:none}
+body[data-view] .tone-chip.active{background:#e2ebff;color:#244eb4}
+@media(max-width:560px){
+#postcard{padding:24px 5%}
+#postcard svg{width:43%}
+#postcard h1{max-width:61%}
+.flow-tabs{margin-bottom:12px}
+.flow-tabs button,.flow-actions button{padding:9px 11px}
+body:not([data-view=study]) .composer-card{padding:12px}
+body:not([data-view=study]) #toneOptions{order:3;width:100%;display:flex}
+body:not([data-view=study]) #micButton{width:auto}
+}
+body[data-view] .library-drawer:not(.open){box-shadow:none;visibility:hidden}
+#conversation{max-height:46dvh;overflow-y:auto}
+body:not([data-view=study]) .composer-field:focus-within{box-shadow:0 0 0 2px #b8cff9}
+body:not([data-view=study]) #micButton{min-width:44px;justify-content:center}
+body:not([data-view=study]) #generateButton{background:#244eb4!important;font-size:14px}
+body:not([data-view=study]) #toneOptions{background:#f1f4fb}
+body:not([data-view=study]) .tone-chip{font-size:13px}
+#voiceLang{border:0;background:none;color:#315481;font-size:12px;padding:6px 0;cursor:pointer}
+body[data-view=study] #voiceLang{display:none}
