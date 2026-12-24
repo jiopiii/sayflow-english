@@ -3392,3 +3392,42 @@ body[data-view=study] #voiceLang{display:none}
 #feedOptions label,#feedOptions small{display:block;margin:10px 0}
 #feedOptions input{vertical-align:middle;width:auto}
 body[data-view=study] #feedOptions{display:none}
+
+/* Focused practice */
+body:not([data-view=train]) #trainer,body[data-view=train] :is(#flow,#feedOptions,#toneOptions),
+body[data-view=train]:not(.train-compose) .workspace{display:none!important}
+body[data-view=train] .page-shell{width:min(1010px,94%);display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px 22px;align-items:start}
+body[data-view=train] .flow-tabs{grid-column:1/-1;margin-bottom:0}
+#trainer{display:contents}
+#trainer aside,#trainer article{background:white;border-radius:24px;overflow:hidden;overflow-wrap:anywhere}
+#trainer aside{padding:20px;grid-column:1;grid-row:2/span 2}
+#trainer article,body[data-view=train] .workspace{grid-column:2;min-width:0;margin:0}
+#trainer button{font:inherit;font-size:14px;color:#244573;padding:10px 14px;border:none;border-radius:16px;background:#edf3fb;margin:4px 6px 4px 0;cursor:pointer;text-align:left}
+#trainer :is(aside,.train-grid) button,#trainer .review-row{display:block;width:100%;padding:16px;margin:4px 0}
+#trainer aside button:not(.chosen){background:white}
+#trainer button:hover,#trainer .chosen{background:#dce9ff}
+#trainer .solid{background:#244eb4;color:white}
+#trainer .plain{color:#244eb4;background:none;padding:6px 8px 6px 0}
+#trainer b{font-size:17px;display:block}
+#trainer small{display:block;color:#60738d;line-height:1.6;margin:4px 0}
+.train-hero{background:radial-gradient(circle at 90% 90%,#ff9966 0 32px,transparent 33px),#dcebf8;padding:22px 8% 22px 5%;font-size:14px}
+.train-hero h2{font-size:24px;margin:6px 0;max-width:85%}
+.train-body{padding:20px 5%;line-height:1.6}
+.train-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin:10px 0}
+#trainer [lang=en],#trainStatus{font:23px/1.4 Georgia,serif;color:#193759;margin:10px 0}
+#trainStatus:empty{display:none}
+.train-question{font-size:18px;font-weight:600;margin:0 0 14px}
+#trainer details{color:#315ba3;font-size:14px;margin:4px 0}
+#trainer summary{cursor:pointer}
+.coach,.train-tip{background:#edf3ff;padding:14px 18px;border-radius:16px;margin:14px 0}
+.train-tip{background:#fff2db}
+.ratings{margin:14px 0}
+@media(min-width:761px){#trainer[data-mode="-1"] aside{display:none}#trainer[data-mode="-1"] article{grid-column:1/-1;max-width:760px;width:100%;margin:auto}}
+@media(max-width:760px){
+body[data-view=train] .page-shell{display:block}
+#trainer aside{display:none}
+#trainer article{margin:12px 0}
+#trainer .train-grid button{padding:13px 10px}
+#trainer .ratings button{padding:9px;font-size:13px}
+.train-hero h2{font-size:21px}
+}

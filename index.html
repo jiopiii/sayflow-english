@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=20261224-3">
+  <link rel="stylesheet" href="./styles.css?v=20261224-4">
 </head>
 <body>
   <noscript>
@@ -71,8 +71,9 @@
   <main class="page-shell">
     <nav class="flow-tabs" aria-label="练习方式">
       <button data-view="meet">遇见</button><button data-view="day">随心聊</button>
-      <button data-view="study">专项练习</button>
+      <button data-view="train">专项练习</button>
     </nav>
+    <section id="trainer" aria-label="专项练习"></section>
     <section id="flow" aria-label="生活对话">
       <div id="postcard">
         <svg aria-hidden="true" viewBox="0 0 320 160" fill="none">
@@ -356,7 +357,7 @@
       </label>
       <label class="field-label">
         <span>模型名称</span>
-        <input id="modelInput" type="text" required placeholder="例如：gpt-4.1-mini">
+        <input id="modelInput" type="text" required placeholder="例如：deepseek-v4-flash">
       </label>
       <fieldset class="accent-field">
         <legend>语音偏好</legend>
@@ -486,10 +487,10 @@
       }, 6000);
     })();
   </script>
-  <script src="./pack.js?v=20261224-3"></script>
+  <script src="./pack.js?v=20261224-4"></script>
   <script src="./lexicon.js?v=20261127-1"></script>
   <script src="./lexicon-extra.js?v=20261118-13"></script>
   <script src="./lexicon-meta.js?v=20261118-2"></script>
-  <script src="./app.js?v=20261224-3"></script>
+  <script src="./app.js?v=20261224-4"></script>
 </body>
 </html>
