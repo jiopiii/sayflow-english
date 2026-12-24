@@ -3380,3 +3380,15 @@ body:not([data-view=study]) #toneOptions{background:#f1f4fb}
 body:not([data-view=study]) .tone-chip{font-size:13px}
 #voiceLang{border:0;background:none;color:#315481;font-size:12px;padding:6px 0;cursor:pointer}
 body[data-view=study] #voiceLang{display:none}
+
+/* Conversation preferences */
+#topicBar:not([hidden]){display:flex;gap:5px;flex-wrap:wrap;padding:16px 5% 0}
+#topicBar button,#moreScenes,#zhMode{font:inherit;font-size:13px;color:#264573;background:#eef3fb;border:0;border-radius:16px;padding:7px 11px;cursor:pointer}
+#topicBar button[aria-pressed=true]{background:#244eb4;color:#fff}
+.bubble .meaning{font:15px/1.65 system-ui;color:#4b627b;margin:6px 0 0}
+#backScene:disabled,#moreScenes:disabled{opacity:.45;cursor:default}
+#feedOptions{font-size:13px;color:#526783;padding:12px 14px 0}
+#feedOptions summary{cursor:pointer;width:fit-content}
+#feedOptions label,#feedOptions small{display:block;margin:10px 0}
+#feedOptions input{vertical-align:middle;width:auto}
+body[data-view=study] #feedOptions{display:none}

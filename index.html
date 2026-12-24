@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=20261224-2">
+  <link rel="stylesheet" href="./styles.css?v=20261224-3">
 </head>
 <body>
   <noscript>
@@ -70,7 +70,7 @@
 
   <main class="page-shell">
     <nav class="flow-tabs" aria-label="练习方式">
-      <button data-view="meet">遇见</button><button data-view="day">聊我的一天</button>
+      <button data-view="meet">遇见</button><button data-view="day">随心聊</button>
       <button data-view="study">专项练习</button>
     </nav>
     <section id="flow" aria-label="生活对话">
@@ -86,9 +86,17 @@
         </svg>
         <small id="place"></small><h1 id="headline"></h1>
       </div>
+      <div id="topicBar" hidden></div>
       <div id="conversation" aria-live="polite"></div>
       <div class="flow-actions"><button id="backScene">← 上一个</button><button id="nextScene">换个故事 →</button></div>
     </section>
+    <details id="feedOptions">
+      <summary>对话偏好与场景补充</summary>
+      <label>中文辅助 <select id="zhMode"><option value="tap">点击查看</option><option value="always">始终双语</option><option value="off">只看英文</option></select></label>
+      <label><input type="checkbox" id="autoScenes"> 刷故事时自动补充 AI 场景</label>
+      <small>每台设备每天自动生成最多 5 批，每批 8 条。手动补充另计 API 用量。</small>
+      <button type="button" id="moreScenes">手动补充一批</button>
+    </details>
     <section class="task-hub" aria-labelledby="taskHubTitle">
       <div class="task-hero">
         <div class="task-hero-copy">
@@ -153,7 +161,7 @@
         </div>
 
         <div class="composer-field">
-          <textarea id="sourceInput" rows="4" maxlength="1000" placeholder="输入中文、英文或中英混合表达"></textarea>
+          <textarea enterkeyhint="send" id="sourceInput" rows="4" maxlength="1000" placeholder="输入中文、英文或中英混合表达"></textarea>
           <button class="clear-input-button hidden" id="clearInputButton" type="button" aria-label="清空输入" title="清空输入">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
@@ -478,10 +486,10 @@
       }, 6000);
     })();
   </script>
-  <script src="./pack.js?v=20261224-2"></script>
+  <script src="./pack.js?v=20261224-3"></script>
   <script src="./lexicon.js?v=20261127-1"></script>
   <script src="./lexicon-extra.js?v=20261118-13"></script>
   <script src="./lexicon-meta.js?v=20261118-2"></script>
-  <script src="./app.js?v=20261224-2"></script>
+  <script src="./app.js?v=20261224-3"></script>
 </body>
 </html>

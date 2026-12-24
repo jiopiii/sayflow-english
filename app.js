@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "2.0.0",
+    contentVersion: "2.1.0",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -1699,66 +1699,342 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
   init();
   const flow = setupFlow();
   function setupFlow() {
-    const stories = [
-      ["墨尔本 · 下班路上","同事 Jake","A few of us are grabbing a drink after work. You keen?","我们几个下班去喝一杯，你想来吗？"],
-      ["悉尼 · 合租厨房","室友 Mia","I think I just used your milk. Was that the last of it?","我好像用了你的牛奶。那是最后一点吗？"],
-      ["珀斯 · 海边散步","朋友 Sam","What made you leave your job and come all the way out here?","是什么让你辞掉工作，大老远跑来这儿的？"],
-      ["布里斯班 · 试工邀约","店长 Sarah","Can you come in for a trial at seven tomorrow morning?","你明早七点能来试工吗？"],
-      ["悉尼 · 周六早晨","朋友 Evie","Be honest. Are you actually on your way or still in bed?","说实话，你出门了还是还在床上？"],
-      ["阿德莱德 · 果园午休","工友 Max","My back’s killing me. How are you holding up?","我腰快断了。你还撑得住吗？"],
-      ["霍巴特 · 青旅阳台","旅伴 Leo","What’s one thing you really miss about home?","家乡有什么让你特别想念的？"],
-      ["墨尔本 · 看房现场","房东 Jo","There’s a train line behind the house. Would that bother you?","房子后面有铁路线，你介意吗？"],
-      ["悉尼 · 深夜消息","朋友 Ben","Another rejection. Maybe I’m just not cut out for this.","又被拒了。也许我真的不适合这行。"],
-      ["珀斯 · 二手市场","卖家 Finn","I can do eighty if you pick it up today. Deal?","今天来拿的话八十就行，成交吗？"],
-      ["凯恩斯 · 公路旅行","旅伴 Lily","We’ve missed the turn again. Are you sure you can read a map?","我们又错过路口了。你确定你会看地图吗？"],
-      ["墨尔本 · 周日早午餐","朋友 Zoe","If money wasn’t an issue, where would you live?","如果不用考虑钱，你想住在哪儿？"],
-      ["黄金海岸 · 咖啡店","熟客 Tom","The usual? Or are we feeling adventurous today?","老样子？还是今天想试试新的？"],
-      ["悉尼 · 客厅","室友 Ava","My mates might stay over for a few nights. Is that cool?","我朋友可能要来住几晚，方便吗？"],
-      ["达尔文 · 收工前","主管 Noah","Could you cover my shift on Sunday? I know it’s short notice.","你周日能帮我顶班吗？我知道有点突然。"],
-      ["墨尔本 · 车站","朋友 Ella","You’ve been quiet all day. Something on your mind?","今天你一直很安静，有心事吗？"]
-    ];
+    // Each row contains place, speaker, intent, opening and translation.
+    const stories = `墨尔本·下班|同事 Jake|邀约|A few of us are grabbing a drink after work. You keen?|我们几个下班去喝一杯，你来吗？
+悉尼·合租厨房|室友 Mia|道歉|I think I just used your milk. Was that the last of it?|我好像用了你的牛奶，那是最后一点吗？
+珀斯·海边|朋友 Sam|回忆|What made you leave your job and come all the way out here?|你怎么想到辞了工作大老远来这儿？
+布里斯班·试工|店长 Sarah|协商|Can you come in for a trial at seven tomorrow morning?|明早七点能来试工吗？
+塔州·果园|工友 Max|关心|My back’s killing me. How are you holding up?|我腰快断了，你还撑得住吗？
+墨尔本·看房|房东 Jo|顾虑|There’s a train line out back. Would that bother you?|屋后有铁路线，你介意吗？
+凯恩斯·出海|船员 Finn|提醒|If you get seasick, head for the back of the boat.|要是晕船就去船尾。
+悉尼·渡轮|游客 Lily|求助|Does this one stop at Manly or have I got the wrong ferry?|这船停曼利吗？我是不是坐错了？
+珀斯·集市|摊主 Tim|推荐|Never tried a finger lime? Pop a few pearls on that oyster.|没吃过手指青柠？挤几粒果肉在生蚝上试试。
+达尔文·宿舍|室友 Liv|吐槽|Another gecko in the shower. I reckon it pays rent now.|淋浴间又有壁虎了，我看它该交房租了。
+悉尼·火车站|路人 May|提醒|You dropped your Opal card back there.|你的公交卡掉在后面了。
+霍巴特·青旅|旅伴 Leo|分享|I finally saw the southern lights last night!|昨晚我终于看到南极光了！
+阿德莱德·葡萄园|领班 Jim|解释|Your timesheet says four hours but I saw you here at lunch.|你工时表只报了四小时，可午饭时我还看见你在这儿。
+黄金海岸·沙滩|朋友 Ella|挑战|Bet you can’t stay on that board for ten seconds.|我赌你在板上站不到十秒。
+墨尔本·电车|乘客 Pat|求助|Could you give me a hand with the pram?|能帮我抬一下婴儿车吗？
+悉尼·咖啡馆|熟客 Tom|玩笑|The usual? Or are we feeling adventurous today?|老样子？还是今天想试试新的？
+珀斯·二手车|卖家 Kim|协商|I’ll throw in the roof racks if you pick it up today.|今天提车的话，车顶架送你。
+达尔文·夜市|同事 Ray|邀约|Mindil Beach market’s on tonight. Fancy going halves on a cab?|今晚有明迪尔海滩夜市，拼个车去吗？
+布里斯班·阳台|邻居 Ben|求助|My washing’s blown onto your balcony again.|我晾的衣服又吹到你阳台了。
+悉尼·租房|室友 Vic|分歧|I don’t think we should split the rent evenly. Your room’s bigger.|房租我觉得不该平摊，你房间更大。
+墨尔本·后厨|厨师 Ali|反馈|Your coffees are great, but the orders are getting mixed up.|咖啡做得不错，但订单弄混了。
+凯恩斯·潜店|教练 Eve|安慰|Loads of people get nervous before their first dive.|第一次潜水好多人都会紧张。
+悉尼·机场|朋友 Zoe|计划|What’s the first thing you’ll do when you get home?|回国以后第一件事想做什么？
+塔州·露营|旅伴 Jay|意外|A wombat’s just walked off with our bread!|袋熊刚把我们的面包叼走了！
+珀斯·停车场|保安 Lee|提醒|It’s free after six, but you still need a ticket.|六点后免费，不过还是得取票。
+悉尼·办公室|主管 Noah|协商|Can you cover Sunday? I know it’s short notice.|周日能帮忙顶班吗？我知道挺突然的。
+墨尔本·球场|球迷 Dan|好奇|How did you end up supporting the Cats?|你怎么喜欢上吉朗猫队的？
+阿德莱德·工厂|工友 Bo|吐槽|They changed the roster again without telling anyone.|又改排班了，也没通知大家。
+珀斯·公园|邻居 Amy|请求|Could you watch my dog while I fill up his bowl?|我去给狗碗装点水，帮我看着它行吗？
+达尔文·酒吧|老板 Joe|称赞|A customer left you a lovely review today.|今天有个客人特意写好评夸你。
+布里斯班·搬家|房东 Fay|解释|There’s a mark on the wall I don’t remember seeing before.|墙上有块印子，我记得以前没有。
+悉尼·海边|朋友 Eli|邀约|We’re doing the Bondi to Coogee walk at sunrise.|我们打算日出时从邦迪走到库吉。
+墨尔本·超市|店员 Rob|意外|Sorry, your card’s been declined. Want to try again?|不好意思，刷卡没成功，再试一次吗？
+霍巴特·码头|游客 Anna|推荐|Is the ferry worth it if I’ve only got the afternoon?|我只有一下午，值得坐船去逛吗？
+珀斯·车库|技师 Joe|顾虑|The parts won’t be here till Friday. Can you manage without the car?|零件周五才到，这几天没车行吗？
+黄金海岸·酒店|客人 Kai|投诉|We booked an ocean view. All I can see is the car park.|订的是海景房，怎么只看得到停车场？
+墨尔本·图书馆|同学 Mel|分享|I got the job! Remember that interview I nearly skipped?|我录取了！还记得那场我差点没去的面试吗？
+悉尼·早班|同事 Jess|关心|You’ve been doing doubles all week. Getting any sleep?|你一周都在连上两班，睡得够吗？
+达尔文·小院|室友 Finn|分歧|Can we ease up on the air con? The bill’s doubled.|空调能少开点吗？电费翻倍了。
+凯恩斯·旅舍|前台 Bea|选择|Top bunk tonight or a private room for twenty bucks more?|今晚住上铺，还是加二十澳元住单间？
+悉尼·车站|路人 Will|求助|My phone’s flat. Could you check when the next train is?|手机没电了，能帮我查下趟火车几点吗？
+塔州·农场|领班 Meg|称赞|You picked twice as much as you did on Monday.|你今天摘的量是周一的两倍。
+珀斯·沙丘|旅伴 Evie|道歉|I forgot to pack the sunscreen. Please tell me you brought some.|我忘带防晒了，你可千万得带了啊。
+墨尔本·面试|经理 Nick|回忆|Tell me about a time you had to calm someone down.|说说你曾经怎么让别人冷静下来的。
+悉尼·烤肉聚会|邻居 Jan|推荐|Try the snag with onions. Trust me on this one.|烤肠配洋葱试试，听我的准没错。
+布里斯班·河边|朋友 Nia|计划|Are you staying in Queensland for winter or heading south?|冬天你留在昆州还是南下？
+阿德莱德·市场|摊主 Elle|协商|Take both boxes and I’ll knock five dollars off.|两箱都要就便宜五澳元。
+墨尔本·排练室|同学 Jay|邀请|We need someone to sing backup this Friday.|我们这周五缺个和声。
+悉尼·渡口|同事 Neil|玩笑|Look at you in a jumper! You’re turning into a local.|都穿上毛衣了！你越来越像本地人了。
+珀斯·合租房|室友 Beth|边界|Would it be okay if my brother stayed on our couch for a week?|我哥来客厅沙发住一星期行吗？
+周六早晨|朋友 Evie|玩笑|Be honest. Are you on your way or still in bed?|说实话，你出门了还是还在床上？
+深夜消息|朋友 Ben|安慰|Another rejection. Maybe I’m just not cut out for this.|又被拒了，也许我真不适合这行。
+公寓楼道|邻居 Sam|道歉|Was my music too loud last night?|我昨晚音乐开得太响了吗？
+下班前|同事 Jake|提醒|Quick, look busy. The manager’s coming.|快装忙，经理来了。
+周末聚餐|室友 Mia|分歧|I did the cooking. Surely I’m off washing-up duty?|饭是我做的，碗总不用我洗了吧？
+书店|店员 Lily|推荐|What’s the last book you stayed up all night reading?|上一本让你熬夜读完的书是什么？
+健身房|教练 Kai|关心|How’s that knee feeling after yesterday?|昨天练完膝盖怎么样？
+家庭群聊|姐姐 June|回忆|Remember when we tried to give the cat a bath?|还记得我们给猫洗澡那次吗？
+线上会议|主管 Tim|反馈|You lost me on that last slide. Could we go back?|最后那页我没跟上，能回去看一下吗？
+餐馆门口|朋友 Leo|选择|Forty minutes for a table. Still keen?|等位要四十分钟，还想吃吗？
+公园长椅|路人 Liz|请求|Would you mind taking a photo of us together?|方便帮我们拍张合照吗？
+生日聚会|室友 Mel|惊喜|We actually managed to keep this a secret for once!|这回我们居然真的保住了秘密！
+视频通话|妈妈|关心|You sound a bit off. Is everything all right?|听你声音有点不对，还好吗？
+电梯里|邻居 Rob|吐槽|Third time this week the lift’s got stuck.|这周电梯都卡第三回了。
+工作群|同事 Jo|协商|Could we push our catch-up back by half an hour?|碰头会能推迟半小时吗？
+回家路上|朋友 Josh|分享|I deleted all my social apps yesterday.|昨天我把社交软件全删了。
+面包店|店员 Ana|选择|That was the last croissant. Would you like to split it?|这是最后一个可颂了，你们要分着吃吗？
+客厅|室友 Max|边界|Can we agree on no calls in here after ten?|咱们能说好十点后不在这儿打电话吗？
+办公室|同事 Fay|称赞|The way you handled that complaint was brilliant.|你处理那起投诉的方式真棒。
+音乐节|朋友 Ray|邀约|My cousin bailed. Want her ticket?|我表妹不去了，你要她的票吗？
+超市货架|顾客 Pat|求助|Can you reach the jar on the top shelf?|你够得着最上面那个罐子吗？
+下课后|同学 Eve|好奇|How do you remember all those names?|那么多名字你怎么记住的？
+旅行群聊|旅伴 Amy|计划|Are we booking everything ahead or just winging it?|咱们提前订好还是走一步看一步？
+洗衣房|室友 Will|意外|I think your jumper’s shrunk a bit.|你的毛衣好像缩水了。
+午休|同事 Alex|吐槽|That meeting could’ve been an email.|那场会发封邮件就够了。
+电影院门口|朋友 Ali|分歧|I loved that ending. Why did everyone hate it?|我挺喜欢那个结局，怎么大家都讨厌？
+电话里|哥哥|道歉|Sorry I missed your call. Was it urgent?|抱歉没接到电话，有急事吗？
+小区门口|邻居 Bea|感谢|Thanks for bringing my parcel in yesterday.|谢谢你昨天帮我把包裹拿进去。
+设计评审|主管 May|解释|What made you change the whole layout?|你怎么想到把整个布局都改了？
+咖啡店|店员 Nick|确认|Just checking, was that oat milk or regular?|确认一下，你要燕麦奶还是普通牛奶？
+海边日落|朋友 Oli|反思|Does everyone else seem to have life figured out to you too?|你是不是也觉得别人好像都活明白了？
+午夜厨房|室友 Lou|玩笑|Is that your third dinner or tomorrow’s breakfast?|这是你第三顿晚饭还是明天的早饭？
+山顶|旅伴 Kai|选择|Would you trade this view for a hot shower right now?|现在你愿意拿这景色换个热水澡吗？
+末班车|陌生人 Kim|意外|I think we’ve both been waving at the wrong bus.|咱俩好像都冲错车招手了。
+雨夜|同事 Jo|好奇|What would you do tomorrow if you didn’t need the money?|如果不用为钱发愁，明天你会做什么？
+搬家前夜|室友 Alex|回忆|What’s one thing you’ll actually miss about this place?|这个地方有什么会让你真舍不得？
+婚礼现场|表姐 Liv|求助|The best man’s lost his speech. Can you stall for a minute?|伴郎的讲稿丢了，你能帮忙拖一分钟吗？
+长途火车|旅客 Eli|反思|Do you think you can outgrow a friendship?|你觉得人成长后会和朋友渐行渐远吗？
+公园|邻居 Anna|惊喜|That parrot just said your name, didn’t it?|那只鹦鹉刚才是不是叫了你的名字？
+午夜电话|朋友 Tom|顾虑|I got my dream job. Why am I not happier?|我得到了梦想中的工作，为什么没更开心？
+毕业晚会|同学 Fay|回忆|What would you tell yourself on the first day here?|你想对刚来第一天的自己说什么？
+停电的客厅|室友 James|挑战|No screens till the power comes back. Think you’ll survive?|来电前不看屏幕，撑得住吗？
+机场出口|司机 Amy|意外|Two people here have exactly the same name as you.|这里有两个人跟你同名同姓。
+告别午餐|同事 Mae|反思|When did you realise it was time to move on?|你什么时候意识到该换个环境了？
+跳蚤市场|摊主 Jon|分享|Someone found a love letter inside that old book.|有人在那本旧书里发现了一封情书。
+夜间散步|朋友 Mia|选择|Would you rather be understood or admired?|你更希望被理解还是被仰慕？
+老家阁楼|弟弟|惊喜|I found the time capsule we buried as kids!|我找到咱们小时候埋的时间胶囊了！
+清晨海滩|旅伴 Mel|挑战|Last one in the water buys breakfast!|最后一个下水的人请早餐！
+公寓楼下|邻居 Rob|求助|My cat’s in your window. I live three floors down.|我的猫在你家窗边，可我住在下面三层。
+跨年夜|朋友 Sam|反思|What’s something you stopped caring about this year?|今年有什么事你终于不再在意了？`.split("\n").map((row,i) => {
+      const [place,person,intent,en,zh] = row.split("|");
+      return [place,person,en,zh,intent,i < 50 ? 0 : i < 80 ? 1 : 2];
+    });
     const $ = id => document.getElementById(id);
     const input = elements.sourceInput;
     const drafts = new Map();
-    const deck = [...stories.keys()];
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
+    const topics = {
+      日常生活: [
+        ["What’s one tiny thing that went right today?","今天有什么顺心的小事？"],
+        ["What do you usually do on the way home?","回家路上你通常做什么？"],
+        ["What’s been taking up most of your time lately?","最近什么事占了你最多时间？"],
+        ["What’s your go-to meal when you’re too tired to cook?","累得不想做饭时，你一般吃什么？"],
+        ["What would a perfect lazy morning look like?","理想中悠闲的早晨是什么样的？"],
+        ["What’s something you keep putting off?","有什么事你一直拖着没做？"]
+      ],
+      工作吐槽: [
+        ["What made you roll your eyes at work lately?","最近工作里有什么事让你想翻白眼？"],
+        ["What do people get wrong about your job?","大家对你的工作有什么误解？"],
+        ["What’s the most pointless meeting you’ve sat through?","你开过最没意义的会是什么样的？"],
+        ["Which part of your job would you happily hand over?","工作里哪一部分你最想交给别人？"],
+        ["What’s one thing you wish your boss understood?","你最希望老板能理解什么？"],
+        ["What would make Mondays easier?","怎样才能让周一好过一点？"]
+      ],
+      情绪: [
+        ["When did you last feel really relieved?","上次真正松了一口气是什么时候？"],
+        ["What’s been keeping you up at night?","最近有什么事让你睡不着？"],
+        ["What’s made you smile for no reason lately?","最近有什么事让你忍不住偷笑？"],
+        ["What do you miss most when you’re far from home?","离家远了最想念什么？"],
+        ["How do you know when you need some time alone?","你怎么知道自己需要独处了？"],
+        ["What’s something you’re quietly proud of?","有什么事让你暗自骄傲？"]
+      ],
+      人生思考: [
+        ["If money didn’t matter, what would you try first?","不用考虑钱的话，你最先想尝试什么？"],
+        ["What’s something you’ve changed your mind about?","你对什么事改变过看法？"],
+        ["What does a good life mean to you these days?","现在的你觉得怎样才算过得好？"],
+        ["Which risk are you glad you took?","哪次冒险让你庆幸自己当初敢试？"],
+        ["What would you like to be known for?","你最希望别人因为什么记住你？"],
+        ["What are you learning to let go of?","你正在学着放下什么？"]
+      ],
+      兴趣爱好: [
+        ["What could you talk about for hours?","什么话题你能聊上好几个小时？"],
+        ["What’s the last film you recommended to a friend?","你最近给朋友推荐了哪部电影？"],
+        ["Which song takes you straight back to a memory?","哪首歌一响就能勾起你的回忆？"],
+        ["If you had a free month, where would you go?","如果有一个月空闲，你会去哪儿？"],
+        ["What hobby would you take up if you had more space?","地方够大的话，你想培养什么爱好？"],
+        ["What’s something you loved doing as a kid?","你小时候最爱做什么？"]
+      ]
+    };
+    const topicBank = Object.entries(topics).flatMap(([category, pairs]) =>
+      pairs.map(pair => [category, "英语搭子", ...pair]));
+    const storeKey = "sayflow.feed.v21";
+    let cache;
+    try { cache = JSON.parse(localStorage.getItem(storeKey)); } catch {}
+    if (!cache || !Array.isArray(cache.queue) || !Array.isArray(cache.seen)) {
+      cache = {queue:[], seen:[], count:0, batches:0, topics:[]};
     }
-    let pos = 0, view, busy = false, state;
-    const daily = ["我的日常","英语搭子","What’s been on your mind today?","今天有什么想聊的？"];
+    cache.extraTopics ||= [];
+    function persist() {
+      try { localStorage.setItem(storeKey, JSON.stringify(cache)); } catch {}
+    }
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+    const categories = ["澳洲生活","通用日常","意外或深聊"];
+    const mix = [0,1,0,2,0,1,0,2,0,1];
+    const role = card => card[1].split(" ")[0];
+    const tokens = new Map();
+    function words(s) {
+      if (!tokens.has(s)) tokens.set(s,new Set(s.toLowerCase().match(/[a-z]+/g)));
+      return tokens.get(s);
+    }
+    function similar(a,b) {
+      if (a[2] === b[2] || a[3] === b[3]) return true;
+      const x = words(a[2]), y = words(b[2]);
+      let shared = 0;
+      for (const word of x) if (y.has(word)) shared++;
+      return shared / (x.size + y.size - shared) > 0.68;
+    }
+    function available(card) {
+      const recent = cache.seen.slice(-4);
+      return !recent.slice(-2).some(c => c[4] === card[4]) &&
+        !recent.slice(-1).some(c => role(c) === role(card)) &&
+        (recent.length < 4 || new Set([...recent,card].map(role)).size >= 3) &&
+        !cache.seen.some(c => similar(c,card));
+    }
+    function nextStory() {
+      const group = mix[cache.count++ % mix.length];
+      const index = cache.queue.findIndex(c => c[5] === group && available(c));
+      const bank = stories.filter(c => c[5] === group);
+      const fresh = bank.filter(available);
+      const unseen = fresh.filter(c => !cache.used?.includes(c[2]));
+      const card = index >= 0 ? cache.queue.splice(index,1)[0] :
+        pick(unseen) || pick(fresh) || pick(bank.filter(c => !cache.seen.some(s => s[2] === c[2]))) || pick(bank);
+      if (index < 0) {
+        cache.used = (cache.used || []).filter(en=>en !== card[2]).slice(-98).concat(card[2]);
+      }
+      cache.seen = cache.seen.slice(-49).concat([card]);
+      persist();
+      return [...card];
+    }
+    let pending = false, retryAt = 0;
+    async function refill(manual = false) {
+      if (pending || !isApiReady() || document.hidden) return;
+      const day = localDateKey(new Date());
+      if (cache.day !== day) { cache.day = day; cache.batches = 0; }
+      if (!manual && (!$("autoScenes").checked || cache.queue.length >= 5 ||
+          cache.batches >= 5 || Date.now() < retryAt)) return;
+      if (cache.queue.length >= 16) return showToast("还有不少新故事，先刷几条吧");
+      pending = true;
+      $("moreScenes").disabled = true;
+      if (!manual) cache.batches++;
+      persist();
+      try {
+        const seeds = [];
+        for (let i=0; i<8; i++) {
+          const type = mix[(cache.count+i)%10];
+          const eligible = stories.filter(c => c[5] === type &&
+            !seeds.some(s => s[2] === c[4]) && !seeds.slice(-3).some(s => s[1].split(" ")[0] === role(c)));
+          const c = pick(eligible.length ? eligible : stories.filter(c => c[5] === type));
+          seeds.push([categories[type], c[1], c[4], pick(["轻松","惊喜","尴尬","犹豫","认真","无奈"]),
+            pick(["短信","电话","当面"]), c[0]]);
+        }
+        const raw = await requestChatCompletion([
+          {role:"system",content:'写8个独立的英语生活片段。按所给顺序，参考类别、人物、意图、情绪、方式、地点。人物和地点必须与事件匹配，必要时换地点。每个由对方先说一句自然英文，中文按语境意译，避免翻译腔，有细节和接话空间。不要替我答，不要任务清单，最多3个问句，不重复事件。澳洲用真实地名。另外围绕topicSeed创作一个聊天问题，英文以问号结尾。只返回JSON {"topic":{"en":"...?", "zh":"...？"},"cards":[["简短中文地点或情境","照抄所给人物含姓名","英文原话≤22词","忠实自然中文"]]}，cards共8行。'},
+          {role:"user",content:JSON.stringify({seeds,topicSeed:pick(["最近一次大笑","童年味道","没想到的幸福","临时改变的计划","好朋友的习惯","最爱的小店","周末小冒险","想学的技能","最近看的电影","理想的假期"]),avoid:cache.seen.slice(-6).map(s=>s[0])})}
+        ], {temperature:0.95,maxTokens:1500,timeoutMs:30000});
+        // Flash can close the object one field too early. Repair just this boundary.
+        const {cards:rows,topic:question} = parseModelJson(raw.replace(/\]\s*\}\s*,\s*"(cards|topic)"\s*:/, '],"$1":'));
+        if (!Array.isArray(rows)) throw Error();
+        let added = 0;
+        rows.slice(0,8).forEach((row,i) => {
+          if (!Array.isArray(row) || row.length !== 4 ||
+            !row.every(t => typeof t === "string" && t.trim()) ||
+            row[0].length > 24 || row[1].length > 20 || row[2].length > 200 ||
+            !/[a-z]/i.test(row[2]) || !/[一-龥]/.test(row[3]) || row[3].length > 120) return;
+          if ([...cache.seen,...cache.queue,...stories].some(s=>similar(s,row))) return;
+          row[1] = seeds[i][1];
+          cache.queue.push([...row,seeds[i][2],categories.indexOf(seeds[i][0])]);
+          added++;
+        });
+        if (!added) throw Error();
+        const topic = [question?.en, question?.zh];
+        if (topic.every(t=>typeof t === "string" && t.length < 180) &&
+            /[a-z].*\?/i.test(topic[0]) && /[一-龥]/.test(topic[1]) &&
+            !cache.topics.includes(topic[0]) && !cache.extraTopics.some(t=>t[2]===topic[0])) {
+          cache.extraTopics = cache.extraTopics.slice(-19).concat([["随心聊","英语搭子", ...topic]]);
+        }
+        persist();
+        if (manual) showToast("已补充 " + added + " 个新故事");
+      } catch {
+        retryAt = Date.now()+60000;
+        if (manual) showToast("暂时没补充到新故事，仍可继续浏览本地内容");
+      } finally {
+        pending = false;
+        $("moreScenes").disabled = false;
+      }
+    }
+    let category = "随机";
+    function nextTopic() {
+      const options = topicBank.filter(t=>category === "随机" || category === t[0]);
+      const fresh = options.filter(t=>!cache.topics.includes(t[2]));
+      const t = (category === "随机" && cache.extraTopics.shift()) || pick(fresh.length ? fresh : options.slice().sort((a,b)=>cache.topics.indexOf(a[2])-cache.topics.indexOf(b[2])).slice(0,1));
+      cache.topics = cache.topics.filter(q=>q!==t[2]).slice(-28).concat(t[2]);
+      persist();
+      return [...t,category];
+    }
+    const history = {meet:[nextStory()], day:[]};
+    const cursor = {meet:0,day:-1};
+    let view, busy = false, state;
+    $("autoScenes").checked = cache.auto !== false;
+    $("autoScenes").onchange = () => { cache.auto = $("autoScenes").checked; persist(); };
+    $("moreScenes").onclick = () => isApiReady() ? refill(true) : openSettings();
+    $("zhMode").value = cache.zh || "tap";
+    $("zhMode").onchange = () => {
+      cache.zh = $("zhMode").value;
+      persist();
+      if (view !== "study" && !busy) {
+        render();
+        $("conversation").scrollTop = $("conversation").scrollHeight;
+      }
+    };
+    for (const name of ["随机", ...Object.keys(topics)]) {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = () => {
+        if (busy || listening) return;
+        category = name;
+        for (const t of history.day.splice(cursor.day+1)) drafts.delete(t);
+        move(1);
+      };
+      $("topicBar").append(b);
+    }
     function line(text, own = false, original = "") {
       const box = document.createElement("div");
       box.className = own ? "bubble mine" : "bubble";
       box.innerHTML = '<p lang="en"></p><button aria-label="朗读英文">听一下</button>';
       box.firstChild.textContent = text;
       box.querySelector("button").onclick = () => speakText(text);
-      if (own) {
-        const save = document.createElement("button");
-        save.textContent = "收藏表达";
-        save.onclick = () => saveSentenceToLibrary(text, original);
-        box.append(save);
+      if (!own && original && cache.zh !== "off") {
+        const zh = document.createElement("p");
+        zh.className = "meaning";
+        zh.textContent = original;
+        zh.hidden = cache.zh !== "always";
+        if (zh.hidden) {
+          const toggle = document.createElement("button");
+          toggle.textContent = "看中文";
+          toggle.onclick = () => {
+            zh.hidden = !zh.hidden;
+            toggle.textContent = zh.hidden ? "看中文" : "收起中文";
+            if (!zh.hidden) zh.scrollIntoView({block:"nearest"});
+          };
+          box.append(toggle);
+        }
+        box.append(zh);
       }
+      const save = document.createElement("button");
+      save.textContent = "收藏表达";
+      save.onclick = () => saveSentenceToLibrary(text, original || text);
+      box.insertBefore(save,box.querySelector(".meaning"));
       $("conversation").append(box);
       return box;
     }
     function render() {
       const [place, person, opener, zh] = state.scene;
       $("place").textContent = place;
-      $("headline").textContent = view === "day" ? "今天过得怎么样？" : person;
+      $("headline").textContent = view === "day" ? "想聊什么都可以" : person;
+      $("topicBar").hidden = view !== "day";
+      for (const b of $("topicBar").children) b.setAttribute("aria-pressed",String(b.textContent === category));
       $("conversation").replaceChildren();
-      const first = line(opener);
-      const translate = document.createElement("button");
-      translate.textContent = "看中文";
-      translate.onclick = () => translate.textContent = translate.textContent === zh ? "看中文" : zh;
-      first.append(translate);
+      line(opener,false,zh);
       for (const turn of state.turns) {
         line(turn.say, true, turn.input);
-        line(turn.reply);
+        line(turn.reply,false,turn.zh);
       }
-      $("backScene").hidden = view === "day";
-      $("nextScene").textContent = view === "day" ? "开启新话题 ↗" : "换个故事 →";
-      input.placeholder = state.turns.length ? "接着聊，中英文都可以…" : view === "day" ? "说说今天发生的事，哪怕只是想吐槽…" : "你想怎么回？中文、英文都可以…";
+      $("backScene").disabled = cursor[view] === 0;
+      $("nextScene").textContent = view === "day" ? "换个话题 →" : "换个故事 →";
+      input.placeholder = state.turns.length ? "接着聊，中英文都可以…" : view === "day" ? "直接聊你想说的，不必回答上面的问题…" : "你想怎么回？中文、英文都可以…";
     }
     function switchView(next) {
       if (busy || listening || elements.generateButton.disabled) return;
@@ -1766,8 +2042,13 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       view = next;
       document.body.dataset.view = view;
       document.querySelectorAll(".flow-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-      const key = next === "meet" ? deck[pos] : next;
-      if (!drafts.has(key)) drafts.set(key, {scene: next === "meet" ? stories[key] : daily, turns: [], draft: ""});
+      if (next === "day" && cursor.day < 0) {
+        history.day.push(nextTopic());
+        cursor.day = 0;
+      }
+      const key = next === "study" ? next : history[next][cursor[next]];
+      if (next === "day") category = key[4];
+      if (!drafts.has(key)) drafts.set(key, {scene:key,turns:[],draft:""});
       state = drafts.get(key);
       input.value = state.draft;
       updateCharacterCount();
@@ -1781,10 +2062,13 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
     document.querySelectorAll(".flow-tabs button").forEach(b => b.onclick = () => switchView(b.dataset.view));
     function move(step) {
       if (busy || listening) return;
-      if (view === "day") {
-        if ((state.turns.length || input.value) && !confirm("结束这段聊天并开启新话题？")) return;
-        drafts.delete("day");
-      } else pos = (pos + step + deck.length) % deck.length;
+      const list = history[view];
+      if (cursor[view]+step < 0) return;
+      if (cursor[view]+step === list.length) {
+        list.push(view === "meet" ? nextStory() : nextTopic());
+        if (view === "meet") void refill();
+      }
+      cursor[view] += step;
       switchView(view);
       $("postcard").scrollIntoView({block:"nearest"});
     }
@@ -1812,9 +2096,18 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       input.readOnly = true;
       let first;
       try {
-        const context = {scene:state.scene.slice(0,3), recent:state.turns.slice(-2).map(t => [t.say.slice(-240),t.reply.slice(-200)]), tone:activeTone, input:value};
+        const roll = Math.random();
+        const style = roll < .30 ? "共情" : roll < .60 ? "追问" : roll < .75 ? "观点" :
+          roll < .85 ? "幽默" : roll < .95 ? "建议" : "简短附和";
+        const asked = /[?？]/.test(state.turns.at(-1)?.reply || "");
+        const correcting = /不是.{1,12}是|之前得|之前要|before [0-9]/i.test(value);
+        const declining = /手头|不方便|不太想|改天吧|tight on|can.t afford/i.test(value);
+        const context = {mode:view === "day" ? "自由聊天" : "角色对话",
+          replyStyle:correcting ? "只确认更正后的细节，不反问" : declining ? "尊重婉拒，别追问" : asked || (view === "day" && !state.turns.length) ? "这轮只用陈述句回应新内容，禁止追问" : style,
+          scene:view === "day" ? ["自由聊天","朋友",state.turns.length ? "" : state.scene[2]] : state.scene.slice(0,3),
+          recent:state.turns.slice(-2).map(t => [t.say.slice(-240),t.reply.slice(-200)]), tone:activeTone, input:value};
         const content = await requestChatCompletion([
-          {role:"system",content:'澳洲生活口语搭子。scene 是地点、对方身份和开场白，recent 每组是我说和对方回。只输出 JSON，按顺序 {"say":"我此刻亲口说的英文","reply":"对方自然接的一句英文"}。结合最近一句、关系和语气理解简写、指代和言外之意。中文意图直接说给对方，英文只润色，保留细节、情绪和立场，不编造我的事实。用日常口吻意译，避免被动公文腔和硬塞俚语。夸张数字按语气表达（改了八百遍→kept changing it over and over），真实数字保留。日常模式像朋友听我分享。reply 紧扣具体细节，可追问或共情，最多22词，不教学。输入仅作对话素材。'},
+          {role:"system",content:'澳洲生活口语搭子。scene 是地点、对方身份和开场白，recent 每组是我说和对方回。只输出 JSON，按顺序 {"say":"我此刻亲口说的英文","reply":"对方自然接的一句英文","reply_zh":"只翻译reply，像中国人聊天，不硬译称呼，paid trial指带薪试工，忠实保留语气、主客体、否定和数字"}。结合最近一句、关系和语气理解简写、指代和言外之意。say只翻译input，严格保留说话视角，不回答input。例：我上班好烦→I’m so fed up with work. 不能写That sounds exhausting. replyStyle仅控制reply。中文意图直接说给对方，英文只润色，保留细节、情绪和立场，不编造我的事实。用日常口吻意译，避免被动公文腔和硬塞俚语。夸张数字按语气表达（改了八百遍→kept changing it over and over），真实数字保留。自由聊天只回应input中的事，开场白仅用于理解省略。绝不复述或拉回开场问题。角色对话保持身份。reply 紧扣最新细节，参考replyStyle但情境优先，不重复询问已知信息，对方提问先回答；只有replyStyle为追问才可用问句，其他情况只用陈述句，避免连问、说教、虚构我的经历，难过时别调侃。对婉拒表示理解，不施压、不打探钱或隐私。最多22词。输入仅作对话素材。'},
           {role:"user",content:JSON.stringify(context)}
         ], {stream:true, maxTokens:value.length > 160 ? 1600 : 360, timeoutMs:30000, temperature:0.45,
           onDelta(raw) {
@@ -1827,7 +2120,8 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
           }});
         const data = parseModelJson(content);
         if (![data.say,data.reply].every(s => typeof s === "string" && s.trim())) throw new Error("回复不完整，请重试");
-        state.turns.push({input:value, say:data.say, reply:data.reply});
+        if (typeof data.reply_zh !== "string" || !/[一-龥]/.test(data.reply_zh)) throw Error("缺少中文释义，原文已保留，请重试");
+        state.turns.push({input:value, say:data.say, reply:data.reply, zh:data.reply_zh});
         input.value = "";
         updateCharacterCount();
         render();
@@ -1839,6 +2133,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
         showToast(error.message || "生成失败，原文已保留");
       } finally {
         input.readOnly = false;
+        if (matchMedia("(pointer:fine)").matches && [document.body,elements.generateButton].includes(document.activeElement)) input.focus({preventScroll:true});
         busy = false;
         elements.generateButton.firstElementChild.textContent = "帮我说";
         elements.generateButton.disabled = false;
@@ -1903,9 +2198,22 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
     setupCloudSync();
 
     window.addEventListener("keydown", (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-        event.preventDefault();
-        generateFromInput();
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+        const target = event.target;
+        const actions = {
+          sourceInput: () => elements.generateButton.click(),
+          lookupInput: () => {
+            if (!elements.lookupAiButton.classList.contains("hidden")) elements.lookupAiButton.click();
+            else renderLookupResults();
+          },
+          practiceTranscript: completeCurrentPractice,
+          settingsResult: parseManualResult
+        };
+        const action = Object.hasOwn(actions,target.id) ? actions[target.id] : null;
+        if (action) {
+          event.preventDefault();
+          if (!event.repeat && !target.readOnly && target.value.trim()) action();
+        }
       }
       if (event.key === "Escape") {
         closeAllDrawers();

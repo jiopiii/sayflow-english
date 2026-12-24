@@ -278,6 +278,18 @@ assert.equal(
   "当前和近期指纹必须阻止重复任务进入结果"
 );
 
+const stories = app.match(/const stories = `([^`]+)`/)[1].split("\n").map(row => row.split("|"));
+assert.equal(stories.length, 100);
+assert.equal(new Set(stories.map(row => row[3])).size, 100);
+for (const row of stories) {
+  assert.equal(row.length, 5);
+  assert(row.every(part => part.trim()));
+  assert.match(row[3], /[a-z]/i);
+  assert.match(row[4], /[一-龥]/);
+}
+for (const id of ["autoScenes","moreScenes","zhMode","topicBar"]) {
+  assert(html.includes('id="' + id + '"'));
+}
 const appVersion = app.match(/contentVersion: "([^"]+)"/)?.[1];
 const packVersion = pack.match(/contentVersion: "([^"]+)"/)?.[1];
 assert.equal(appVersion, packVersion, "app.js 与 pack.js 内容版本必须一致");
