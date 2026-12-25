@@ -14,7 +14,7 @@
     locale: "en-AU",
     speechLanguage: "en-US",
     schemaVersion: PACK_SCHEMA_VERSION,
-    contentVersion: "2.4.0",
+    contentVersion: "2.4.1",
     expected: { scenes: 13, tasks: 104, lexiconCategories: 11, lexiconMinPerCategory: 50 }
   };
 
@@ -1769,6 +1769,27 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       (sample ? "只参考语气，不照搬细节："+sample[1]+" → "+sample[2] : "");
   }
 
+  function lineAction(action,label,icon){
+    return `<button type="button" class="line-icon" data-act="${action}" aria-label="${label}" title="${label}">${icon}</button>`;
+  }
+  function hintAction(label="给点提示"){
+    return lineAction("hint",label,'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8zM10 21h4"/></svg>');
+  }
+  function markSaved(button){
+    button.title="已收藏";
+    button.setAttribute("aria-label","已收藏");
+  }
+  function translationButton(){
+    return '<button type="button" class="line-zh" aria-expanded="false">看中文</button>';
+  }
+  document.addEventListener("click",event=>{
+    const toggle=event.target.closest(".line-zh");
+    if(!toggle)return;
+    const meaning=toggle.parentElement.nextElementSibling;
+    meaning.hidden=!meaning.hidden;
+    toggle.setAttribute("aria-expanded",String(!meaning.hidden));
+    toggle.textContent=meaning.hidden?"看中文":"收起中文";
+  });
   function setupTrainer() {
     const root = document.getElementById("trainer");
     const input = elements.sourceInput;
@@ -1839,7 +1860,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       remember();
     }
     function switchTopic(next){
-      topic=next;custom=false;generation++;pending=false;message="";
+      panel="";topic=next;custom=false;generation++;pending=false;message="";
       deck=lists[listKey()]?.current||[];
       if(deck.length)return render();
       deck=localDeck();
@@ -1892,16 +1913,18 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       }
       if(pin||r.day!=null)remember();
     }
+    let panel="";
     function shelfMenu(){
       const next=history.length;
       const ongoing=memory.cafeRun&&memory.cafeRun.day===next&&!done(memory.cafeRun);
-      return `<details class="series"><summary>咖啡店第一周 · ${next}/5 天</summary>
+      if(panel==="series")return `<section class="series"><b>咖啡店第一周 · ${next}/5 天</b>
         <p>在墨尔本的小店跟着店长 Mia 上班。每天练一件事，前一天的约定会带到后面。</p>
         ${next<5?btn("episode"+next,(ongoing?"继续":"开始")+" · "+week[next][0],"solid"):"<b>第一周完成</b>"}
-        ${history.map((h,i)=>btn("episode"+i,esc(h.title)+" · 重练","plain")).join("")}</details>
-        <details class="series"><summary>收藏的场景 · ${shelf.length}</summary>
+        ${history.map((h,i)=>btn("episode"+i,esc(h.title)+" · 重练","plain")).join("")}</section>`;
+      return `<section class="series"><b>收藏的场景 · ${shelf.length}</b>
+        ${shelf.length?"":"<p>在对话中点「收藏整场」，以后就能从这里继续练。</p>"}
         <small>仅保存在本机。收藏后可继续练习，或查看最近两次对话。</small>
-        ${shelf.map((s,i)=>btn("restore"+i,esc(s.current.title)+" · "+(done(s.current)?"回看":s.current.turns.length?"续练":"开始"),"review-row")).join("")}</details>`;
+        ${shelf.map((s,i)=>btn("restore"+i,esc(s.current.title)+" · "+(done(s.current)?"回看":s.current.turns.length?"续练":"开始"),"review-row")).join("")}</section>`;
     }
     function restoreScene(r){
       generation++;pending=false;hints=0;input.value="";
@@ -1912,13 +1935,20 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
         '<p>我：'+esc(t.input||"查看了示例")+'</p><p lang="en">'+esc(t.reply||"")+'</p><small>'+esc(t.note)+'</small>').join("")+'</details>';
     }
     function sceneMenu(){
+      const nav='<div class="scene-nav">'+[0,7,"series","saved",1,2,3,4,5,6].map(i=>{
+        const extra=typeof i==="string";
+        const name=extra?(i==="series"?"连续剧情":"我的收藏"):topics[i];
+        const selected=extra?panel===i:!panel&&topic===name;
+        return `<button type="button" data-act="${extra?i:"topic"+i}" aria-pressed="${selected}">${name}</button>`;
+      }).join("")+'</div>';
+      if(panel)return nav+shelfMenu();
       if(!deck.length) deck=localDeck();
       const opts=(arr,v)=>arr.map(x=>`<option ${x==v?"selected":""}>${x}</option>`).join("");
-      return '<div class="scene-nav">'+[0,7,1,2,3,4,5,6].map(i=>btn("topic"+i,topics[i],topic===topics[i]?"chosen":"")).join("")+'</div>'+
+      return nav+
         (topic==="WHV 打工"?`<div class="whv"><label>我的岗位<select id="whvJob">${opts(jobs.map(x=>x[0]),jobs[job][0])}</select></label>
           <label>练习对象 / 求职<select id="whvContact">${opts(situations,situations[contact])}</select></label>
           <small>我：${esc(workRoles().learner)}　对方：${esc(workRoles().partner)}${contact===3?" · 你先开口":""}</small></div>`:"")+
-        shelfMenu()+btn("shuffle","AI 换一批 ↻","solid")+(lists[listKey()]?.previous?btn("previous",lists[listKey()].rewound?"回到最新一批":"上一批"):"")+btn("surprise","随机意外")+btn("custom","自定义场景")+
+        btn("shuffle","AI 换一批 ↻","solid")+(lists[listKey()]?.previous?btn("previous",lists[listKey()].rewound?"回到最新一批":"上一批"):"")+btn("surprise","随机意外")+btn("custom","自定义场景")+
         (custom?`<form id="brief"><textarea required maxlength="400" aria-label="指定场景" placeholder="例如：我在悉尼看房，想和房东谈低每周租金">${esc(brief)}</textarea>
         <label>轮数<select name="rounds">${opts([3,4,6],rounds)}</select></label>
         <button class="solid" type="submit">按描述生成并开始</button></form>`:"")+
@@ -2068,7 +2098,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       let title, prompt, en="", zh="", tip="", answer="", item={};
       if (mode===0) {
         [title,item.person,en,zh,tip,answer,,item.word,item.limit,item.roles,item.profile,item.day]=oneOff||deck[i];
-        if(!lists[listKey()])storeDeck(deck);
+        if(!oneOff&&!lists[listKey()])storeDeck(deck);
         item.sceneId=sceneId(oneOff||deck[i]);
         item.attempt=createId();
         item.origin={topic,job,contact};
@@ -2100,7 +2130,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       input.value="";
       generation++;pending=false;message="";
       if (m===3) weak=reviews();
-      if(m===0&&!deck.length)return switchTopic(topic);
+      if(m===0&&!panel&&!deck.length)return switchTopic(topic);
       render();
     }
     function render() {
@@ -2113,7 +2143,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       let title=run?.title || modules[m]?.[0] || "今天想练什么？";
       let body="";
       if (!run) {
-        if (resume && (m===-1 || resume.mode===m)) {
+        if (resume && (m===-1 || (resume.mode===m&&(m!==0||(!panel&&resume.day==null))))) {
           const complete=resume.mode===0&&done(resume);
           body+=btn("resume",(complete?"回看上次 · ":"继续上次 · ")+esc(resume.title)+" →","solid");
         }
@@ -2122,14 +2152,14 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
         if (m===1) body+='<small id="skillStatus" role="status">选择一项能力，AI 会为你出一道新题。</small><div class="train-grid">'+skills.map((d,i)=>btn("pick"+i,esc(d[0]))).join("")+'</div>';
         if (m===2) body+=btn("random","随机练一句 →","solid");
         if (m===3) body+=weak.length ? '<p>优先列出你标记的卡点和到期表达。收藏只作回顾。</p>'+weak.slice(0,12).map((d,i)=>btn("pick"+i,`<b>${esc(d.title)}</b><small>${esc(d.prompt.slice(0,45))}</small>`,"review-row")).join("") : '<p>还没有卡点或收藏。练习后点「没想起来」或「有点卡」，就能在这里重练。</p>'+btn("random","先练一句 →");
-        body+=btn("legacy","原有 104 个任务和详细学习卡 →","plain");
+        if(m!==0||!panel)body+=btn("legacy","原有 104 个任务和详细学习卡 →","plain");
       } else {
         const r=run;
         const immerse=m===0&&memory.immersive;
         let review="";
         if(m===0){
           const pin=pinned(r);
-          body+='<div class="scene-tools">'+btn("teach","教学",immerse?"":"chosen")+btn("immerse","沉浸",immerse?"chosen":"")+btn("pin",pin?"★ 已收藏整场":"☆ 收藏整场","plain")+'</div>';
+          body+='<div class="scene-tools">'+`<div class="mode-switch" role="group" aria-label="对话模式"><button data-act="teach" aria-pressed="${!immerse}">教学</button><button data-act="immerse" aria-pressed="${!!immerse}">沉浸</button></div>`+btn("pin",pin?"★ 已收藏整场":"☆ 收藏整场","plain")+'</div>';
           if(immerse&&!locked)body+="<small>先聊完再复盘。卡住时可以看提示或示例。</small>";
           const prior=pin?.current.attempt!==r.attempt?pin?.current:pin?.last;
           if(prior?.turns.length)body+=transcript(prior);
@@ -2141,21 +2171,21 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
           <details><summary>指定练习情境</summary><form id="skillForm">
           <input id="skillTopic" aria-label="指定练习情境" required maxlength="300" placeholder="例如：和室友讨论家务分工">
           <button class="solid" type="submit">按描述出题</button></form></details>`;
-        if(m===0)body+=`<small>${r.roles?"我："+esc(r.roles.learner)+" · 对方：":""}${esc(r.person)} · 已练 ${r.turns.length} 轮 · 最多 ${r.limit||4} 轮　${esc(r.word||"")}</small>`;
+        if(m===0)body+=`<small>${r.roles?"我："+esc(r.roles.learner)+" · 对方：":""}${esc(r.person)} · <span style="white-space:nowrap">${r.turns.length} / ${r.limit||4} 轮</span>${r.word?" · "+esc(r.word):""}</small>`;
         if(r.roles?.first&&!last)body+="<p>你刚走进店里，请先开口。</p>";
-        if (r.en) body+=dialogue(r.en,r.zh,"open");
+        if (r.en) body+=dialogue(r.en,r.zh,"open",!last&&!hints);
         for (const [i,t] of r.turns.entries()) {
           if (t.input) body+=`<small>你的尝试</small><p>${esc(t.input)}</p>`;
-          const feedback=`<div class="coach"><small>${esc(t.level || "参考表达")}</small><p lang="en">${esc(t.say)}</p>${btn("hear"+i,"听一下","plain")}${btn("keep"+i,saveLabel(t.say),"plain")}<div>${esc(t.note)}</div></div>`;
+          const feedback=`<div class="coach"><small>${esc(t.level || "参考表达")}</small><p lang="en">${esc(t.say)}</p><div class="line-tools">${lineAction("hear"+i,"听一下",speakerIcon())}${lineAction("keep"+i,saveLabel(t.say),bookmarkIcon())}</div><div>${esc(t.note)}</div></div>`;
           if(!immerse||!t.input)body+=feedback;
           else review+='<p>第 '+(i+1)+' 轮 · '+esc(t.input)+'</p>'+feedback;
-          if (t.reply) body+=dialogue(t.reply,t.zh,"reply"+i);
+          if (t.reply) body+=dialogue(t.reply,t.zh,"reply"+i,t===last&&!locked&&!hints);
         }
         if (!locked) {
           const steps=[r.turns.length ? "抓住对方最后一个问题，先直接回应，再补充细节。" : m===0&&r.answer?"可以这样开头："+r.answer.split(" ").slice(0,3).join(" ")+"…":r.tip];
           if (r.answer && !r.turns.length && m!==0) steps.push(r.answer.split(" ").slice(0,3).join(" ")+"…",r.answer.split(" ").slice(0,6).join(" ")+"…");
           if(hints) body+='<p class="train-tip">'+esc(steps[Math.min(hints,steps.length)-1])+'</p>';
-          if(hints<steps.length) body+=btn("hint",hints?"再提示一点":"给点提示","plain");
+          if(hints<steps.length&&!(m===0&&(last?.reply||(!last&&r.en))))body+=hintAction(hints?"再提示一点":"给点提示");
           body+=btn("reveal","看看怎么说","plain");
           if (m===2) body+=btn("next","换一句 ↻","plain");
           if (m===0 && last) body+=btn("finish","结束对话","plain");
@@ -2176,9 +2206,9 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
     function saveLabel(text){
       return getActivePackEntries().some(e=>e.result?.naturalVersions?.some(v=>v.text===text))?"已收藏":"收藏表达";
     }
-    function dialogue(en,zh,id) {
+    function dialogue(en,zh,id,help) {
       const action=id==="open"?"saveOpen":"saveReply"+id.slice(5);
-      return `<p lang="en">${esc(en)}</p>${btn(id,"听一下","plain")}${btn(action,saveLabel(en),"plain")}<details><summary>看中文</summary>${esc(zh)}</details>`;
+      return `<p lang="en">${esc(en)}</p><div class="line-tools">${lineAction(id,"听一下",speakerIcon())}${lineAction(action,saveLabel(en),bookmarkIcon())}${help?hintAction():""}${zh?translationButton():""}</div><div class="meaning" hidden>${esc(zh)}</div>`;
     }
     function rate(score) {
       const t=run.turns.at(-1);
@@ -2205,6 +2235,10 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       if(!action || elements.generateButton.disabled || listening) return;
       const i=Number(action.match(/\d+$/)?.[0]);
       const type=action.replace(/\d+$/,"");
+      if(type==="series"||type==="saved"){
+        generation++;pending=false;message="";panel=type;custom=false;
+        return render();
+      }
       if(type==="teach"||type==="immerse"){memory.immersive=type==="immerse";remember();return render();}
       if(type==="pin"){
         const pin=pinned(run);
@@ -2228,7 +2262,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       if(type==="saveOpen"||type==="saveReply"){
         const line=type==="saveOpen"?run:run.turns[i];
         saveSentenceToLibrary(line.en||line.reply,[run.title,line.zh].filter(Boolean).join(" · "));
-        e.target.closest("button").textContent="已收藏";
+        markSaved(e.target.closest("button"));
         return;
       }
       if(type==="topic")return switchTopic(topics[i]);
@@ -2237,7 +2271,7 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       if(type==="legacy") return flow.switchView("study");
       if(type==="menu") return i===2 ? start(2,Math.floor(Math.random()*drills.length)) : menu(i);
       if(type==="back") return menu(run ? run.mode : -1);
-      if(type==="resume"){generation++;pending=false;run=resume;
+      if(type==="resume"){generation++;pending=false;run=resume;panel=run.day!=null?"series":"";
         if(run.origin){
           ({topic,job,contact}=run.origin);
           deck=lists[listKey()]?.current||localDeck();
@@ -2246,13 +2280,19 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
       if(type==="random") return start(2,Math.floor(Math.random()*drills.length));
       if(type==="pick") return screen===1?newExercise(i):start(screen,i);
       if(type==="newSkill"||type==="next"&&run?.mode===1)return newExercise(run.i);
-      if(type==="hint"){if(run.mode===1)generation++;hints++;return render();}
+      if(type==="hint"){
+        if(run.mode===1)generation++;
+        const open=[...root.querySelectorAll(".line-zh")].map(b=>b.getAttribute("aria-expanded")==="true");
+        hints++;render();
+        root.querySelectorAll(".line-zh").forEach((b,i)=>{if(open[i])b.click();});
+        return;
+      }
       if(type==="open") return speakText(run.en);
       if(type==="reply") return speakText(run.turns[i].reply);
       if(type==="hear") return speakText(run.turns[i].say);
       if(type==="keep"){
         saveSentenceToLibrary(run.turns[i].say,run.turns[i].input || run.prompt);
-        e.target.closest("button").textContent="已收藏";return;
+        markSaved(e.target.closest("button"));return;
       }
       if(type==="rate") return rate(i);
       if(type==="again"){generation++;run.attempt=createId();run.ended=false;run.turns=[];hints=0;input.value="";save();return render();}
@@ -2782,30 +2822,22 @@ counterpart 是对方先说或先回应的 1-2 句英语；followUp 是用户说
     function line(text, own = false, original = "") {
       const box = document.createElement("div");
       box.className = own ? "bubble mine" : "bubble";
-      box.innerHTML = '<p lang="en"></p><button aria-label="朗读英文">听一下</button>';
-      box.firstChild.textContent = text;
-      box.querySelector("button").onclick = () => speakText(text);
-      if (!own && original && cache.zh !== "off") {
-        const zh = document.createElement("p");
-        zh.className = "meaning";
-        zh.textContent = original;
-        zh.hidden = cache.zh !== "always";
-        if (zh.hidden) {
-          const toggle = document.createElement("button");
-          toggle.textContent = "看中文";
-          toggle.onclick = () => {
-            zh.hidden = !zh.hidden;
-            toggle.textContent = zh.hidden ? "看中文" : "收起中文";
-            if (!zh.hidden) zh.scrollIntoView({block:"nearest"});
-          };
-          box.append(toggle);
-        }
+      const translated=!own&&original&&cache.zh!=="off";
+      const saved=getActivePackEntries().some(e=>e.result?.naturalVersions?.some(v=>v.text===text));
+      box.innerHTML=`<p lang="en"></p><div class="line-tools">${lineAction("listen","听一下",speakerIcon())}${lineAction("bookmark",saved?"已收藏":"收藏表达",bookmarkIcon())}${translated&&cache.zh!=="always"?translationButton():""}</div>`;
+      box.firstChild.textContent=text;
+      box.querySelector('[data-act="listen"]').onclick=()=>speakText(text);
+      box.querySelector('[data-act="bookmark"]').onclick=e=>{
+        saveSentenceToLibrary(text,original||text);
+        markSaved(e.currentTarget);
+      };
+      if(translated){
+        const zh=document.createElement("p");
+        zh.className="meaning";
+        zh.textContent=original;
+        zh.hidden=cache.zh!=="always";
         box.append(zh);
       }
-      const save = document.createElement("button");
-      save.textContent = "收藏表达";
-      save.onclick = () => saveSentenceToLibrary(text, original || text);
-      box.insertBefore(save,box.querySelector(".meaning"));
       $("conversation").append(box);
       return box;
     }
