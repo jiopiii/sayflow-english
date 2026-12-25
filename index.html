@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7f3">
+  <meta name="theme-color" content="#f8f8fc">
   <meta name="description" content="面向澳洲 WHV 的服务业、农场工厂和生活英语练习。">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="随说">
   <title>随说 SayFlow · 澳洲 WHV 英语</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=20261224-5">
+  <link rel="manifest" href="./manifest.webmanifest?v=23">
+  <link rel="icon" href="./icon.svg?v=23" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=23">
+  <link rel="stylesheet" href="./styles.css?v=20261225-23">
 </head>
 <body>
   <noscript>
@@ -44,12 +44,12 @@
         </svg>
         <span>查词</span>
       </button>
-      <button class="nav-button" id="openLexiconButton" type="button" aria-label="打开澳洲生活词库">
+      <button class="nav-button" id="openLexiconButton" type="button" aria-label="打开我的词库">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"></path>
           <path d="M4 5.5v16M8 7h8M8 11h6"></path>
         </svg>
-        <span>生活词库</span>
+        <span>我的词库</span>
       </button>
       <button class="nav-button" id="openLibraryButton" type="button" aria-label="打开表达库">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -73,17 +73,18 @@
       <button data-view="meet">遇见</button><button data-view="day">随心聊</button>
       <button data-view="train">专项练习</button>
     </nav>
+    <button hidden id="dailyWords"></button>
     <section id="trainer" aria-label="专项练习"></section>
     <section id="flow" aria-label="生活对话">
       <div id="postcard">
         <svg aria-hidden="true" viewBox="0 0 320 160" fill="none">
           <circle cx="205" cy="58" r="39" fill="#ff9863"/>
-          <path d="M0 125Q60 79 120 106T320 77V160H0" fill="#83c7d2"/>
-          <path d="M130 136q94-14 190-4v28H18" fill="#478bbe"/>
+          <path d="M0 125Q60 79 120 106T320 77V160H0" fill="#b4b3f5"/>
+          <path d="M130 136q94-14 190-4v28H18" fill="#8584dc"/>
           <path d="M197 111q38-7 76-4m-66 11h27m-82 24h43" stroke="#fff7de" stroke-width="3"/>
-          <path d="M110 106Q88 79 66 70Q92 68 119 83Q128 52 159 37Q145 73 148 84Q165 67 185 68L162 106" fill="#fffbee" stroke="#244579" stroke-width="2"/>
-          <path d="M90 106h86l-9 9H97zM119 84l9 19 19-19-9 22h-13" fill="#244579"/>
-          <path d="M50 46q10-3 16 5 1-9 13-10m8-15q6-1 9 5 2-6 9-6" stroke="#244579" stroke-width="2"/>
+          <path d="M110 106Q88 79 66 70Q92 68 119 83Q128 52 159 37Q145 73 148 84Q165 67 185 68L162 106" fill="#fffbee" stroke="#38386d" stroke-width="2"/>
+          <path d="M90 106h86l-9 9H97zM119 84l9 19 19-19-9 22h-13" fill="#38386d"/>
+          <path d="M50 46q10-3 16 5 1-9 13-10m8-15q6-1 9 5 2-6 9-6" stroke="#38386d" stroke-width="2"/>
         </svg>
         <small id="place"></small><h1 id="headline"></h1>
       </div>
@@ -266,7 +267,7 @@
   <aside class="library-drawer lexicon-drawer" id="lexiconDrawer" aria-labelledby="lexiconTitle" aria-hidden="true">
     <div class="drawer-header">
       <div>
-        <h2 id="lexiconTitle">澳洲生活词库</h2>
+        <h2 id="lexiconTitle">主题词包</h2>
       </div>
       <button class="icon-button" id="closeLexiconButton" type="button" aria-label="关闭生活词库">×</button>
     </div>
@@ -487,10 +488,10 @@
       }, 6000);
     })();
   </script>
-  <script src="./pack.js?v=20261224-5"></script>
+  <script src="./pack.js?v=20261225-23"></script>
   <script src="./lexicon.js?v=20261127-1"></script>
   <script src="./lexicon-extra.js?v=20261118-13"></script>
   <script src="./lexicon-meta.js?v=20261118-2"></script>
-  <script src="./app.js?v=20261224-5"></script>
+  <script src="./app.js?v=20261225-23"></script>
 </body>
 </html>

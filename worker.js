@@ -159,6 +159,7 @@ function withSecurityHeaders(response) {
 }
 
 function loginPage(hasError = false, wholeSite = false) {
+  const logo = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CiA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iIzU2NTRkOCIvPgogPHBhdGggZD0iTTEwMyAyMjRhMTIwIDEyMCAwIDAgMSAxMjAtMTIwaDY2YTEyMCAxMjAgMCAwIDEgMTIwIDEyMHYzOGExMjAgMTIwIDAgMCAxLTEyMCAxMjBoLTUybC04MyA1MCAxMC02NWExMjAgMTIwIDAgMCAxLTYxLTEwNVoiIGZpbGw9IndoaXRlIi8+CiA8cGF0aCBkPSJNMTg0IDIzMXY0MW03Mi0xMDV2MTUwbTcyLTExMnY3MyIgc3Ryb2tlPSIjNTY1NGQ4IiBzdHJva2Utd2lkdGg9IjM2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==";
   const title = wholeSite ? "随说 SayFlow" : "登录随说 SayFlow";
   return new Response(`<!doctype html>
 <html lang="zh-CN">
@@ -167,21 +168,22 @@ function loginPage(hasError = false, wholeSite = false) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>${title}</title>
+  <link rel="icon" href="${logo}">
   <style>
     :root { color-scheme: light; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body { min-height: 100dvh; margin: 0; display: grid; place-items: center; color: #1d2520; background: #eef4ed; }
-    main { width: min(360px, calc(100vw - 40px)); padding: 28px; border: 1px solid #d5dfd7; border-radius: 22px; background: #fffef8; box-shadow: 0 24px 70px rgba(29,37,32,.12); }
+    body { min-height: 100dvh; margin: 0; display: grid; place-items: center; color: #212138; background: #f8f8fc; }
+    main { box-sizing:border-box; width: min(360px, calc(100vw - 40px)); padding: 28px; border: 1px solid #e1e1f4; border-radius: 22px; background: #ffffff; box-shadow: 0 24px 70px rgba(29,37,32,.12); }
     h1 { margin: 0 0 8px; font-family: Georgia, serif; font-size: 30px; font-weight: 500; }
-    p { margin: 0 0 22px; color: #647067; font-size: 13px; line-height: 1.6; }
-    label { display: grid; gap: 7px; color: #435248; font-size: 12px; }
-    input { height: 46px; padding: 0 13px; border: 1px solid #c9d5cc; border-radius: 12px; font: inherit; }
-    button { width: 100%; height: 46px; margin-top: 15px; border: 0; border-radius: 999px; color: white; background: #31543e; font: inherit; font-weight: 700; cursor: pointer; }
+    p { margin: 0 0 22px; color: #62627b; font-size: 13px; line-height: 1.6; }
+    label { display: grid; gap: 7px; color: #42425e; font-size: 12px; }
+    input { height: 46px; padding: 0 13px; border: 1px solid #cccce3; border-radius: 12px; font: inherit; }
+    button { width: 100%; height: 46px; margin-top: 15px; border: 0; border-radius: 999px; color: white; background: #5654d8; font: inherit; font-weight: 700; cursor: pointer; }
     .error { margin: 0 0 14px; color: #a34f39; font-size: 12px; }
   </style>
 </head>
 <body>
   <main>
-    <h1>随说 SayFlow</h1>
+    <h1><img width="38" height="38" style="vertical-align:middle" alt="" src="${logo}"> 随说 SayFlow</h1>
     <p>输入个人访问密码。登录状态会在这台设备上保留 30 天。</p>
     ${hasError ? '<p class="error">密码不正确，请重新输入。</p>' : ""}
     <form method="post" action="/api/login">
