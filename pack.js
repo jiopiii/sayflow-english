@@ -6,7 +6,7 @@ window.SAYFLOW_PACK = {
   locale: "en-AU",
   speechLanguage: "en-US",
   schemaVersion: 4,
-  contentVersion: "2.3.2",
+  contentVersion: "2.3.3",
   storageNamespace: "sayflow",
   expected: {
     scenes: 13,
