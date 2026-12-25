@@ -3460,3 +3460,4 @@ body[data-view]{--ink:#212138;--primary:#5654d8;background:#f8f8fc}
 #notebook .star[aria-pressed=true],.star[aria-pressed=true]{color:#935600;background:#fff4d5}
 [lang=en],.version-text,.lexicon-example{cursor:text;user-select:text}
 @media(max-width:500px){#notebook{padding:15px}#trainer .scene-nav button{margin:2px}#trainer .train-body{padding:14px}}
+#skillForm{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0} #skillTopic{min-width:0;flex:1 1 215px;border:1px solid #d8d7ed;border-radius:12px;padding:12px;font-size:16px}
